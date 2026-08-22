@@ -1,0 +1,243 @@
+{% extends "base.html" %}
+
+{% block title %}Student Registration - Mentor Match AI{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-9 col-xl-8">
+            <!-- Header Card -->
+            <div class="text-center mb-4">
+                <span class="badge badge-student badge-role mb-2">Student Onboarding</span>
+                <h2 class="fw-bold text-white">Create Your Student Profile</h2>
+                <p class="text-secondary">Fill in your academic and skill details to prepare your profile for AI mentor matching.</p>
+            </div>
+
+            <!-- Registration Form Card -->
+            <div class="glass-card p-4 p-md-5">
+                <form action="{{ url_for('auth.student_register') }}" method="POST" enctype="multipart/form-data" id="studentForm">
+                    
+                    <!-- Section 1: Basic & Account Information -->
+                    <div class="d-flex align-items-center gap-2 mb-4 pb-2 border-bottom border-secondary border-opacity-25">
+                        <i class="bi bi-person-badge fs-4 text-primary"></i>
+                        <h4 class="mb-0 text-white fs-5 fw-bold">1. Account & Basic Details</h4>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <!-- Profile Picture Upload with Preview -->
+                        <div class="col-12 d-flex flex-column align-items-center mb-3">
+                            <label class="form-label mb-2">Profile Picture (Optional)</label>
+                            <label class="avatar-upload-box" for="profile_pic_input" title="Click to upload avatar">
+                                <i class="bi bi-camera fs-3 text-secondary avatar-placeholder-icon"></i>
+                                <span class="small text-muted avatar-placeholder-icon">Upload</span>
+                                <img src="" alt="Avatar Preview" id="avatarPreview" class="avatar-preview-img">
+                            </label>
+                            <input type="file" name="profile_pic" id="profile_pic_input" accept="image/*" class="d-none" data-preview-target="#avatarPreview">
+                            <div class="form-text text-secondary small">Accepted formats: JPG, PNG, WEBP (Max 16MB)</div>
+                        </div>
+
+                        <!-- Full Name -->
+                        <div class="col-md-6">
+                            <label for="full_name" class="form-label">Full Name <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-transparent border-secondary text-secondary"><i class="bi bi-person"></i></span>
+                                <input type="text" class="form-control" id="full_name" name="full_name" placeholder="e.g. Rahul Sharma" required value="{{ form_data.full_name if form_data else '' }}">
+                            </div>
+                        </div>
+
+                        <!-- Email -->
+                        <div class="col-md-6">
+                            <label for="email" class="form-label">Email Address <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-transparent border-secondary text-secondary"><i class="bi bi-envelope"></i></span>
+                                <input type="email" class="form-control" id="email" name="email" placeholder="rahul@example.com" required value="{{ form_data.email if form_data else '' }}">
+                            </div>
+                        </div>
+
+                        <!-- Password -->
+                        <div class="col-md-6">
+                            <label for="password" class="form-label">Password <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-transparent border-secondary text-secondary"><i class="bi bi-lock"></i></span>
+                                <input type="password" class="form-control" id="password" name="password" placeholder="Minimum 6 characters" required>
+                                <button class="btn btn-outline-secondary border-secondary text-secondary" type="button" data-password-toggle="password">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Confirm Password -->
+                        <div class="col-md-6">
+                            <label for="confirm_password" class="form-label">Confirm Password <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-transparent border-secondary text-secondary"><i class="bi bi-shield-check"></i></span>
+                                <input type="password" class="form-control" id="confirm_password" name="confirm_password" placeholder="Re-enter password" required>
+                                <button class="btn btn-outline-secondary border-secondary text-secondary" type="button" data-password-toggle="confirm_password">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Phone Number -->
+                        <div class="col-md-6">
+                            <label for="phone_number" class="form-label">Phone Number <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-transparent border-secondary text-secondary"><i class="bi bi-telephone"></i></span>
+                                <input type="tel" class="form-control" id="phone_number" name="phone_number" placeholder="+91 9876543210" required value="{{ form_data.phone_number if form_data else '' }}">
+                            </div>
+                        </div>
+
+                        <!-- Location -->
+                        <div class="col-md-6">
+                            <label for="location" class="form-label">Current Location / City <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-transparent border-secondary text-secondary"><i class="bi bi-geo-alt"></i></span>
+                                <input type="text" class="form-control" id="location" name="location" placeholder="e.g. Hyderabad, India" required value="{{ form_data.location if form_data else '' }}">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 2: Academic Background -->
+                    <div class="d-flex align-items-center gap-2 mb-4 pb-2 border-bottom border-secondary border-opacity-25">
+                        <i class="bi bi-mortarboard fs-4 text-info"></i>
+                        <h4 class="mb-0 text-white fs-5 fw-bold">2. Academic Information</h4>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <!-- College/University -->
+                        <div class="col-md-12">
+                            <label for="college" class="form-label">College / University Name <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-transparent border-secondary text-secondary"><i class="bi bi-building"></i></span>
+                                <input type="text" class="form-control" id="college" name="college" placeholder="e.g. IIT Hyderabad / National University" required value="{{ form_data.college if form_data else '' }}">
+                            </div>
+                        </div>
+
+                        <!-- Degree -->
+                        <div class="col-md-6">
+                            <label for="degree" class="form-label">Degree / Program <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-transparent border-secondary text-secondary"><i class="bi bi-journal-code"></i></span>
+                                <input type="text" class="form-control" id="degree" name="degree" placeholder="e.g. B.Tech Computer Science" required value="{{ form_data.degree if form_data else '' }}">
+                            </div>
+                        </div>
+
+                        <!-- Current Year -->
+                        <div class="col-md-6">
+                            <label for="current_year" class="form-label">Current Academic Year <span class="text-danger">*</span></label>
+                            <select class="form-select" id="current_year" name="current_year" required>
+                                <option value="1" {% if form_data and form_data.current_year == '1' %}selected{% endif %}>1st Year (Freshman)</option>
+                                <option value="2" {% if form_data and form_data.current_year == '2' %}selected{% endif %}>2nd Year (Sophomore)</option>
+                                <option value="3" {% if not form_data or form_data.current_year == '3' %}selected{% endif %}>3rd Year (Junior)</option>
+                                <option value="4" {% if form_data and form_data.current_year == '4' %}selected{% endif %}>4th Year (Senior)</option>
+                                <option value="5" {% if form_data and form_data.current_year == '5' %}selected{% endif %}>Postgraduate / Master's / PhD</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Section 3: Skills, Interests & Career Goals -->
+                    <div class="d-flex align-items-center gap-2 mb-4 pb-2 border-bottom border-secondary border-opacity-25">
+                        <i class="bi bi-stars fs-4 text-warning"></i>
+                        <h4 class="mb-0 text-white fs-5 fw-bold">3. Skills, Interests & Career Aspirations</h4>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <!-- Skills Multi-Select -->
+                        <div class="col-12">
+                            <label class="form-label">Technical Skills You Know <span class="text-danger">*</span></label>
+                            <div class="tags-container" id="studentSkillsContainer" data-tag-input data-tag-class="tag-chip tag-chip-student">
+                                <div class="chips-wrapper d-inline-flex flex-wrap gap-2"></div>
+                                <input type="text" class="tag-input-field flex-grow-1 border-0 bg-transparent text-white px-2 py-1" style="outline:none; min-width:140px;" placeholder="Type skill & press Enter...">
+                                <input type="hidden" name="skills" class="tag-hidden-input" value="{{ form_data.skills if form_data else 'Python, SQL, Flask' }}">
+                            </div>
+                            <!-- Quick Click Suggestions -->
+                            <div class="mt-2 d-flex flex-wrap gap-1 align-items-center" data-for-tags="studentSkillsContainer">
+                                <span class="text-secondary small me-1">Quick Add:</span>
+                                <span class="quick-badge" data-value="Python">Python</span>
+                                <span class="quick-badge" data-value="SQL">SQL</span>
+                                <span class="quick-badge" data-value="Flask">Flask</span>
+                                <span class="quick-badge" data-value="Java">Java</span>
+                                <span class="quick-badge" data-value="React">React</span>
+                                <span class="quick-badge" data-value="C++">C++</span>
+                                <span class="quick-badge" data-value="JavaScript">JavaScript</span>
+                                <span class="quick-badge" data-value="AWS">AWS</span>
+                                <span class="quick-badge" data-value="Docker">Docker</span>
+                            </div>
+                        </div>
+
+                        <!-- Interests Multi-Select -->
+                        <div class="col-12">
+                            <label class="form-label">Domains / Topics You Want to Learn (Interests) <span class="text-danger">*</span></label>
+                            <div class="tags-container" id="studentInterestsContainer" data-tag-input data-tag-class="tag-chip tag-chip-student">
+                                <div class="chips-wrapper d-inline-flex flex-wrap gap-2"></div>
+                                <input type="text" class="tag-input-field flex-grow-1 border-0 bg-transparent text-white px-2 py-1" style="outline:none; min-width:140px;" placeholder="Type interest & press Enter...">
+                                <input type="hidden" name="interests" class="tag-hidden-input" value="{{ form_data.interests if form_data else 'AI, Machine Learning, Data Science' }}">
+                            </div>
+                            <!-- Quick Click Suggestions -->
+                            <div class="mt-2 d-flex flex-wrap gap-1 align-items-center" data-for-tags="studentInterestsContainer">
+                                <span class="text-secondary small me-1">Quick Add:</span>
+                                <span class="quick-badge" data-value="AI">AI</span>
+                                <span class="quick-badge" data-value="Machine Learning">Machine Learning</span>
+                                <span class="quick-badge" data-value="Data Science">Data Science</span>
+                                <span class="quick-badge" data-value="Backend Development">Backend Development</span>
+                                <span class="quick-badge" data-value="System Design">System Design</span>
+                                <span class="quick-badge" data-value="Cloud Computing">Cloud Computing</span>
+                                <span class="quick-badge" data-value="Cybersecurity">Cybersecurity</span>
+                            </div>
+                        </div>
+
+                        <!-- Career Goals -->
+                        <div class="col-12">
+                            <label for="career_goal" class="form-label">Career Goal / Target Role <span class="text-danger">*</span></label>
+                            <textarea class="form-control" id="career_goal" name="career_goal" rows="2" placeholder="e.g. Become a Data Scientist at a top tech company and master AI engineering." required>{{ form_data.career_goal if form_data else '' }}</textarea>
+                        </div>
+                    </div>
+
+                    <!-- Section 4: Social Links & Bio -->
+                    <div class="d-flex align-items-center gap-2 mb-4 pb-2 border-bottom border-secondary border-opacity-25">
+                        <i class="bi bi-link-45deg fs-4 text-success"></i>
+                        <h4 class="mb-0 text-white fs-5 fw-bold">4. Social Links & Bio (Optional)</h4>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <!-- LinkedIn -->
+                        <div class="col-md-6">
+                            <label for="linkedin_url" class="form-label">LinkedIn Profile URL</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-transparent border-secondary text-secondary"><i class="bi bi-linkedin"></i></span>
+                                <input type="url" class="form-control" id="linkedin_url" name="linkedin_url" placeholder="https://linkedin.com/in/username" value="{{ form_data.linkedin_url if form_data else '' }}">
+                            </div>
+                        </div>
+
+                        <!-- GitHub -->
+                        <div class="col-md-6">
+                            <label for="github_url" class="form-label">GitHub Profile URL</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-transparent border-secondary text-secondary"><i class="bi bi-github"></i></span>
+                                <input type="url" class="form-control" id="github_url" name="github_url" placeholder="https://github.com/username" value="{{ form_data.github_url if form_data else '' }}">
+                            </div>
+                        </div>
+
+                        <!-- Bio -->
+                        <div class="col-12">
+                            <label for="bio" class="form-label">Short Bio</label>
+                            <textarea class="form-control" id="bio" name="bio" rows="3" placeholder="Tell mentors a little about your journey, passions, and background...">{{ form_data.bio if form_data else '' }}</textarea>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="d-grid mt-4">
+                        <button type="submit" class="btn btn-gradient-student py-3 fs-6 fw-bold">
+                            Complete Student Registration <i class="bi bi-arrow-right-circle ms-2"></i>
+                        </button>
+                    </div>
+
+                    <div class="text-center mt-3 text-secondary small">
+                        Already have an account? <a href="{{ url_for('auth.student_login') }}" class="text-info fw-semibold">Login here</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

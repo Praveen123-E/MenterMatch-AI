@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Student Login - Mentor Match AI{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="text-center mb-4">
+                <div class="d-inline-flex p-3 rounded-circle bg-primary bg-opacity-10 text-primary mb-2">
+                    <i class="bi bi-mortarboard-fill fs-3"></i>
+                </div>
+                <h3 class="fw-bold text-white">Student Portal Login</h3>
+                <p class="text-secondary small">Access your dashboard, enrolled skills, and mentorship track.</p>
+            </div>
+
+            <div class="glass-card p-4 p-md-5">
+                <form action="{{ url_for('auth.student_login') }}" method="POST">
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Student Email Address</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent border-secondary text-secondary"><i class="bi bi-envelope"></i></span>
+                            <input type="email" class="form-control" id="email" name="email" placeholder="rahul@example.com" required value="{{ email if email else '' }}">
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between">
+                            <label for="password" class="form-label">Password</label>
+                        </div>
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent border-secondary text-secondary"><i class="bi bi-lock"></i></span>
+                            <input type="password" class="form-control" id="password" name="password" placeholder="Enter your password" required>
+                            <button class="btn btn-outline-secondary border-secondary text-secondary" type="button" data-password-toggle="password">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="d-grid mb-3">
+                        <button type="submit" class="btn btn-gradient-student py-2 fw-semibold">
+                            Log In as Student <i class="bi bi-box-arrow-in-right ms-1"></i>
+                        </button>
+                    </div>
+
+                    <div class="text-center text-secondary small">
+                        Don't have a student account yet? <br>
+                        <a href="{{ url_for('auth.student_register') }}" class="text-info fw-semibold">Register as Student</a>
+                    </div>
+                </form>
+
+                <hr class="border-secondary border-opacity-25 my-4">
+
+                <div class="text-center">
+                    <span class="text-muted small">Are you an industry mentor?</span> <br>
+                    <a href="{{ url_for('auth.mentor_login') }}" class="text-purple-400 small fw-semibold" style="color: #c084fc;">
+                        Switch to Mentor Login <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

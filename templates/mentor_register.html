@@ -1,0 +1,260 @@
+{% extends "base.html" %}
+
+{% block title %}Mentor Registration - Mentor Match AI{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-9 col-xl-8">
+            <!-- Header -->
+            <div class="text-center mb-4">
+                <span class="badge badge-mentor badge-role mb-2">Mentor Onboarding</span>
+                <h2 class="fw-bold text-white">Join as an Industry Mentor</h2>
+                <p class="text-secondary">Empower the next generation of engineers, data scientists, and creators with your expertise.</p>
+            </div>
+
+            <!-- Registration Form Card -->
+            <div class="glass-card p-4 p-md-5">
+                <form action="{{ url_for('auth.mentor_register') }}" method="POST" enctype="multipart/form-data" id="mentorForm">
+                    
+                    <!-- Section 1: Basic & Account Information -->
+                    <div class="d-flex align-items-center gap-2 mb-4 pb-2 border-bottom border-secondary border-opacity-25">
+                        <i class="bi bi-person-badge fs-4 text-purple-400" style="color: #c084fc;"></i>
+                        <h4 class="mb-0 text-white fs-5 fw-bold">1. Personal & Account Details</h4>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <!-- Profile Picture Upload with Preview -->
+                        <div class="col-12 d-flex flex-column align-items-center mb-3">
+                            <label class="form-label mb-2">Mentor Profile Photo (Optional)</label>
+                            <label class="avatar-upload-box" for="mentor_pic_input" title="Click to upload mentor photo">
+                                <i class="bi bi-camera fs-3 text-secondary avatar-placeholder-icon"></i>
+                                <span class="small text-muted avatar-placeholder-icon">Upload</span>
+                                <img src="" alt="Avatar Preview" id="mentorAvatarPreview" class="avatar-preview-img">
+                            </label>
+                            <input type="file" name="profile_pic" id="mentor_pic_input" accept="image/*" class="d-none" data-preview-target="#mentorAvatarPreview">
+                            <div class="form-text text-secondary small">Accepted formats: JPG, PNG, WEBP (Max 16MB)</div>
+                        </div>
+
+                        <!-- Full Name -->
+                        <div class="col-md-6">
+                            <label for="full_name" class="form-label">Full Name <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-transparent border-secondary text-secondary"><i class="bi bi-person"></i></span>
+                                <input type="text" class="form-control" id="full_name" name="full_name" placeholder="e.g. Rahul Sharma" required value="{{ form_data.full_name if form_data else '' }}">
+                            </div>
+                        </div>
+
+                        <!-- Email -->
+                        <div class="col-md-6">
+                            <label for="email" class="form-label">Work / Primary Email <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-transparent border-secondary text-secondary"><i class="bi bi-envelope"></i></span>
+                                <input type="email" class="form-control" id="email" name="email" placeholder="rahul@company.com" required value="{{ form_data.email if form_data else '' }}">
+                            </div>
+                        </div>
+
+                        <!-- Password -->
+                        <div class="col-md-6">
+                            <label for="password" class="form-label">Password <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-transparent border-secondary text-secondary"><i class="bi bi-lock"></i></span>
+                                <input type="password" class="form-control" id="password" name="password" placeholder="Minimum 6 characters" required>
+                                <button class="btn btn-outline-secondary border-secondary text-secondary" type="button" data-password-toggle="password">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Confirm Password -->
+                        <div class="col-md-6">
+                            <label for="confirm_password" class="form-label">Confirm Password <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-transparent border-secondary text-secondary"><i class="bi bi-shield-check"></i></span>
+                                <input type="password" class="form-control" id="confirm_password" name="confirm_password" placeholder="Re-enter password" required>
+                                <button class="btn btn-outline-secondary border-secondary text-secondary" type="button" data-password-toggle="confirm_password">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Phone Number -->
+                        <div class="col-md-6">
+                            <label for="phone_number" class="form-label">Phone Number <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-transparent border-secondary text-secondary"><i class="bi bi-telephone"></i></span>
+                                <input type="tel" class="form-control" id="phone_number" name="phone_number" placeholder="+91 9876543210" required value="{{ form_data.phone_number if form_data else '' }}">
+                            </div>
+                        </div>
+
+                        <!-- Location -->
+                        <div class="col-md-6">
+                            <label for="location" class="form-label">Location / City <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-transparent border-secondary text-secondary"><i class="bi bi-geo-alt"></i></span>
+                                <input type="text" class="form-control" id="location" name="location" placeholder="e.g. Bangalore, India / Remote" required value="{{ form_data.location if form_data else '' }}">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 2: Professional Background & Experience -->
+                    <div class="d-flex align-items-center gap-2 mb-4 pb-2 border-bottom border-secondary border-opacity-25">
+                        <i class="bi bi-briefcase fs-4 text-purple-400" style="color: #c084fc;"></i>
+                        <h4 class="mb-0 text-white fs-5 fw-bold">2. Professional Experience & Availability</h4>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <!-- Current Company -->
+                        <div class="col-md-6">
+                            <label for="current_company" class="form-label">Current Organization / Company <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-transparent border-secondary text-secondary"><i class="bi bi-building"></i></span>
+                                <input type="text" class="form-control" id="current_company" name="current_company" placeholder="e.g. Google, Microsoft, Startup" required value="{{ form_data.current_company if form_data else '' }}">
+                            </div>
+                        </div>
+
+                        <!-- Designation -->
+                        <div class="col-md-6">
+                            <label for="designation" class="form-label">Job Title / Designation <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-transparent border-secondary text-secondary"><i class="bi bi-award"></i></span>
+                                <input type="text" class="form-control" id="designation" name="designation" placeholder="e.g. Senior Software Engineer" required value="{{ form_data.designation if form_data else '' }}">
+                            </div>
+                        </div>
+
+                        <!-- Years of Experience -->
+                        <div class="col-md-6">
+                            <label for="experience" class="form-label">Years of Industry Experience <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-transparent border-secondary text-secondary"><i class="bi bi-clock-history"></i></span>
+                                <input type="number" step="0.5" min="0" max="60" class="form-control" id="experience" name="experience" placeholder="e.g. 8" required value="{{ form_data.experience if form_data else '5' }}">
+                            </div>
+                        </div>
+
+                        <!-- Availability Dropdown -->
+                        <div class="col-md-6">
+                            <label for="availability" class="form-label">Mentorship Availability <span class="text-danger">*</span></label>
+                            <select class="form-select" id="availability" name="availability" required>
+                                <option value="Weekends" {% if not form_data or form_data.availability == 'Weekends' %}selected{% endif %}>Weekends (Sat & Sun)</option>
+                                <option value="Weekday Evenings" {% if form_data and form_data.availability == 'Weekday Evenings' %}selected{% endif %}>Weekday Evenings</option>
+                                <option value="1-2 Hours / Week" {% if form_data and form_data.availability == '1-2 Hours / Week' %}selected{% endif %}>1-2 Hours / Week</option>
+                                <option value="3-5 Hours / Week" {% if form_data and form_data.availability == '3-5 Hours / Week' %}selected{% endif %}>3-5 Hours / Week</option>
+                                <option value="Flexible / By Appointment" {% if form_data and form_data.availability == 'Flexible / By Appointment' %}selected{% endif %}>Flexible / By Appointment</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Section 3: Technical Skills, Expertise & Mentorship Topics -->
+                    <div class="d-flex align-items-center gap-2 mb-4 pb-2 border-bottom border-secondary border-opacity-25">
+                        <i class="bi bi-lightbulb fs-4 text-warning"></i>
+                        <h4 class="mb-0 text-white fs-5 fw-bold">3. Skills, Expertise & Topics</h4>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <!-- Expertise Areas -->
+                        <div class="col-12">
+                            <label class="form-label">Areas of Expertise (Domains) <span class="text-danger">*</span></label>
+                            <div class="tags-container" id="mentorExpertiseContainer" data-tag-input data-tag-class="tag-chip tag-chip-mentor">
+                                <div class="chips-wrapper d-inline-flex flex-wrap gap-2"></div>
+                                <input type="text" class="tag-input-field flex-grow-1 border-0 bg-transparent text-white px-2 py-1" style="outline:none; min-width:140px;" placeholder="Type expertise & press Enter...">
+                                <input type="hidden" name="expertise" class="tag-hidden-input" value="{{ form_data.expertise if form_data else 'Backend Development, System Design' }}">
+                            </div>
+                            <div class="mt-2 d-flex flex-wrap gap-1 align-items-center" data-for-tags="mentorExpertiseContainer">
+                                <span class="text-secondary small me-1">Quick Add:</span>
+                                <span class="quick-badge" data-value="Backend Development">Backend Development</span>
+                                <span class="quick-badge" data-value="System Design">System Design</span>
+                                <span class="quick-badge" data-value="Full Stack Development">Full Stack Development</span>
+                                <span class="quick-badge" data-value="AI/Machine Learning">AI/Machine Learning</span>
+                                <span class="quick-badge" data-value="Cloud Architecture">Cloud Architecture</span>
+                                <span class="quick-badge" data-value="Data Engineering">Data Engineering</span>
+                            </div>
+                        </div>
+
+                        <!-- Technical Skills -->
+                        <div class="col-12">
+                            <label class="form-label">Technical Skills & Tech Stack <span class="text-danger">*</span></label>
+                            <div class="tags-container" id="mentorSkillsContainer" data-tag-input data-tag-class="tag-chip tag-chip-mentor">
+                                <div class="chips-wrapper d-inline-flex flex-wrap gap-2"></div>
+                                <input type="text" class="tag-input-field flex-grow-1 border-0 bg-transparent text-white px-2 py-1" style="outline:none; min-width:140px;" placeholder="Type skill & press Enter...">
+                                <input type="hidden" name="skills" class="tag-hidden-input" value="{{ form_data.skills if form_data else 'Python, Flask, SQL, System Design' }}">
+                            </div>
+                            <div class="mt-2 d-flex flex-wrap gap-1 align-items-center" data-for-tags="mentorSkillsContainer">
+                                <span class="text-secondary small me-1">Quick Add:</span>
+                                <span class="quick-badge" data-value="Python">Python</span>
+                                <span class="quick-badge" data-value="Flask">Flask</span>
+                                <span class="quick-badge" data-value="SQL">SQL</span>
+                                <span class="quick-badge" data-value="System Design">System Design</span>
+                                <span class="quick-badge" data-value="Java">Java</span>
+                                <span class="quick-badge" data-value="AWS">AWS</span>
+                                <span class="quick-badge" data-value="Docker">Docker</span>
+                                <span class="quick-badge" data-value="Kubernetes">Kubernetes</span>
+                            </div>
+                        </div>
+
+                        <!-- Mentorship Topics -->
+                        <div class="col-12">
+                            <label class="form-label">Mentorship Topics You Can Offer <span class="text-danger">*</span></label>
+                            <div class="tags-container" id="mentorTopicsContainer" data-tag-input data-tag-class="tag-chip tag-chip-mentor">
+                                <div class="chips-wrapper d-inline-flex flex-wrap gap-2"></div>
+                                <input type="text" class="tag-input-field flex-grow-1 border-0 bg-transparent text-white px-2 py-1" style="outline:none; min-width:140px;" placeholder="Type topic & press Enter...">
+                                <input type="hidden" name="topics" class="tag-hidden-input" value="{{ form_data.topics if form_data else 'Career Guidance, Mock Technical Interviews, Resume & Portfolio Review' }}">
+                            </div>
+                            <div class="mt-2 d-flex flex-wrap gap-1 align-items-center" data-for-tags="mentorTopicsContainer">
+                                <span class="text-secondary small me-1">Quick Add:</span>
+                                <span class="quick-badge" data-value="Career Guidance">Career Guidance</span>
+                                <span class="quick-badge" data-value="Mock Technical Interviews">Mock Technical Interviews</span>
+                                <span class="quick-badge" data-value="Resume & Portfolio Review">Resume & Portfolio Review</span>
+                                <span class="quick-badge" data-value="Coding & Algorithms (DSA)">Coding & Algorithms (DSA)</span>
+                                <span class="quick-badge" data-value="Transitioning to Tech / Data Science">Transitioning to Tech</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 4: Bio & Links -->
+                    <div class="d-flex align-items-center gap-2 mb-4 pb-2 border-bottom border-secondary border-opacity-25">
+                        <i class="bi bi-file-earmark-person fs-4 text-info"></i>
+                        <h4 class="mb-0 text-white fs-5 fw-bold">4. Mentor Bio & Professional Links</h4>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <!-- Bio (Required for Mentors) -->
+                        <div class="col-12">
+                            <label for="bio" class="form-label">Mentor Bio / Philosophy <span class="text-danger">*</span></label>
+                            <textarea class="form-control" id="bio" name="bio" rows="3" placeholder="Describe your background, leadership experience, and how you mentor students..." required>{{ form_data.bio if form_data else '' }}</textarea>
+                        </div>
+
+                        <!-- LinkedIn URL -->
+                        <div class="col-md-6">
+                            <label for="linkedin_url" class="form-label">LinkedIn Profile URL</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-transparent border-secondary text-secondary"><i class="bi bi-linkedin"></i></span>
+                                <input type="url" class="form-control" id="linkedin_url" name="linkedin_url" placeholder="https://linkedin.com/in/username" value="{{ form_data.linkedin_url if form_data else '' }}">
+                            </div>
+                        </div>
+
+                        <!-- Portfolio / Personal Website -->
+                        <div class="col-md-6">
+                            <label for="portfolio_url" class="form-label">Portfolio Website URL</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-transparent border-secondary text-secondary"><i class="bi bi-globe"></i></span>
+                                <input type="url" class="form-control" id="portfolio_url" name="portfolio_url" placeholder="https://yourportfolio.dev" value="{{ form_data.portfolio_url if form_data else '' }}">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="d-grid mt-4">
+                        <button type="submit" class="btn btn-gradient-mentor py-3 fs-6 fw-bold">
+                            Complete Mentor Registration <i class="bi bi-arrow-right-circle ms-2"></i>
+                        </button>
+                    </div>
+
+                    <div class="text-center mt-3 text-secondary small">
+                        Already registered as a mentor? <a href="{{ url_for('auth.mentor_login') }}" class="text-purple-400 fw-semibold" style="color: #c084fc;">Login here</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+
+{% block title %}Student Dashboard - {{ user.full_name }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Top Welcome Banner -->
+    <div class="glass-card p-4 mb-4 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3" style="background: linear-gradient(135deg, rgba(30, 58, 138, 0.4) 0%, rgba(22, 30, 49, 0.8) 100%);">
+        <div class="d-flex align-items-center gap-3">
+            {% if user.profile_pic %}
+                <img src="{{ url_for('static', filename='uploads/' + user.profile_pic) }}" class="rounded-circle border border-2 border-primary shadow" width="70" height="70" style="object-fit: cover;">
+            {% else %}
+                <div class="rounded-circle bg-primary bg-opacity-25 border border-primary text-primary d-flex align-items-center justify-content-center fw-bold fs-3 shadow" style="width: 70px; height: 70px;">
+                    {{ user.full_name[:2].upper() }}
+                </div>
+            {% endif %}
+            <div>
+                <div class="d-flex align-items-center gap-2">
+                    <h3 class="fw-bold text-white mb-0">{{ user.full_name }}</h3>
+                    <span class="badge badge-student badge-role">Student</span>
+                </div>
+                <p class="text-secondary mb-0 small mt-1">
+                    <i class="bi bi-building me-1"></i> {{ profile.college }} &bull; <i class="bi bi-geo-alt me-1"></i> {{ user.location }}
+                </p>
+            </div>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('student.api_profile') }}" target="_blank" class="btn btn-glass btn-sm d-flex align-items-center gap-2">
+                <i class="bi bi-code-slash text-info"></i> View Raw JSON
+            </a>
+            <a href="{{ url_for('auth.logout') }}" class="btn btn-outline-danger btn-sm d-flex align-items-center gap-2">
+                <i class="bi bi-box-arrow-right"></i> Logout
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Left Column: Profile Summary & Academic Details -->
+        <div class="col-lg-4">
+            <div class="glass-card p-4 mb-4">
+                <h5 class="fw-bold text-white mb-3 d-flex align-items-center gap-2">
+                    <i class="bi bi-person-lines-fill text-primary"></i> Academic & Contact Info
+                </h5>
+                
+                <div class="mb-3 pb-2 border-bottom border-secondary border-opacity-25">
+                    <span class="text-muted small text-uppercase fw-semibold">Degree & Program</span>
+                    <div class="text-white fw-medium">{{ profile.degree }}</div>
+                </div>
+
+                <div class="mb-3 pb-2 border-bottom border-secondary border-opacity-25">
+                    <span class="text-muted small text-uppercase fw-semibold">Current Academic Year</span>
+                    <div>
+                        <span class="badge bg-info text-dark fw-bold">
+                            Year {{ profile.current_year }}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="mb-3 pb-2 border-bottom border-secondary border-opacity-25">
+                    <span class="text-muted small text-uppercase fw-semibold">Email</span>
+                    <div class="text-white">{{ user.email }}</div>
+                </div>
+
+                <div class="mb-3 pb-2 border-bottom border-secondary border-opacity-25">
+                    <span class="text-muted small text-uppercase fw-semibold">Phone</span>
+                    <div class="text-white">{{ user.phone or 'Not provided' }}</div>
+                </div>
+
+                <div class="mb-3 pb-2 border-bottom border-secondary border-opacity-25">
+                    <span class="text-muted small text-uppercase fw-semibold">Location</span>
+                    <div class="text-white">{{ profile.location or 'Not provided' }}</div>
+                </div>
+
+                <div>
+                    <span class="text-muted small text-uppercase fw-semibold">Social Profiles</span>
+                    <div class="d-flex gap-2 mt-2">
+                        {% if profile.linkedin_url %}
+                            <a href="{{ profile.linkedin_url }}" target="_blank" class="btn btn-sm btn-glass text-info">
+                                <i class="bi bi-linkedin me-1"></i> LinkedIn
+                            </a>
+                        {% endif %}
+                        {% if profile.github_url %}
+                            <a href="{{ profile.github_url }}" target="_blank" class="btn btn-sm btn-glass text-light">
+                                <i class="bi bi-github me-1"></i> GitHub
+                            </a>
+                        {% endif %}
+                        {% if not profile.linkedin_url and not profile.github_url %}
+                            <span class="text-muted small">No links added</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            {% if profile.bio %}
+            <div class="glass-card p-4">
+                <h5 class="fw-bold text-white mb-2 d-flex align-items-center gap-2">
+                    <i class="bi bi-quote text-primary"></i> About Me
+                </h5>
+                <p class="text-secondary small mb-0">{{ profile.bio }}</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Right Column: Skills, Interests, Career Goal & AI Readiness -->
+        <div class="col-lg-8">
+            <!-- Career Goal Banner -->
+            <div class="glass-card p-4 mb-4" style="border-left: 4px solid #3b82f6;">
+                <span class="text-info text-uppercase fw-bold small"><i class="bi bi-flag-fill me-1"></i> Target Career Goal</span>
+                <h4 class="text-white fw-bold mt-1 mb-0">{{ profile.career_goal }}</h4>
+            </div>
+
+            <!-- Skills & Interests Cards -->
+            <div class="row g-3 mb-4">
+                <!-- Known Skills -->
+                <div class="col-md-6">
+                    <div class="glass-card p-4 h-100">
+                        <h5 class="fw-bold text-white mb-3 d-flex align-items-center gap-2">
+                            <i class="bi bi-code-square text-info"></i> Technical Skills
+                        </h5>
+                        <div class="d-flex flex-wrap gap-2">
+                            {% for us in user.user_skills %}
+                                <span class="tag-chip tag-chip-student">
+                                    <i class="bi bi-check2"></i> {{ us.skill.skill_name }}
+                                </span>
+                            {% else %}
+                                <span class="text-muted small">No skills added yet.</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Learning Interests -->
+                <div class="col-md-6">
+                    <div class="glass-card p-4 h-100">
+                        <h5 class="fw-bold text-white mb-3 d-flex align-items-center gap-2">
+                            <i class="bi bi-compass text-warning"></i> Learning Interests
+                        </h5>
+                        <div class="d-flex flex-wrap gap-2">
+                            {% for ui in user.user_interests %}
+                                <span class="tag-chip" style="background: rgba(245, 158, 11, 0.18); border-color: rgba(245, 158, 11, 0.4); color: #fde68a;">
+                                    <i class="bi bi-star-fill text-warning" style="font-size:10px;"></i> {{ ui.interest.interest_name }}
+                                </span>
+                            {% else %}
+                                <span class="text-muted small">No interests added yet.</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Engine Readiness Banner -->
+            <div class="glass-card p-4 mb-4 bg-gradient position-relative overflow-hidden" style="background: rgba(16, 185, 129, 0.08); border-color: rgba(16, 185, 129, 0.3);">
+                <div class="d-flex align-items-start gap-3">
+                    <div class="p-3 rounded-circle bg-success bg-opacity-20 text-success">
+                        <i class="bi bi-cpu fs-3"></i>
+                    </div>
+                    <div>
+                        <div class="d-flex align-items-center gap-2">
+                            <h5 class="fw-bold text-white mb-0">Phase 1 Complete: AI Profile Synchronized</h5>
+                            <span class="badge bg-success small">Ready</span>
+                        </div>
+                        <p class="text-secondary small mt-1 mb-2">
+                            Your skills, academic credentials, and career ambitions have been securely stored in the SQL database and vectorized for the Phase 2 AI matching engine.
+                        </p>
+                        <div class="progress" style="height: 6px; background: rgba(255,255,255,0.1);">
+                            <div class="progress-bar bg-success" role="progressbar" style="width: 100%;" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- JSON Format Accordion -->
+            <div class="accordion" id="jsonAccordion">
+                <div class="glass-card overflow-hidden">
+                    <div class="p-3 d-flex justify-content-between align-items-center cursor-pointer" data-bs-toggle="collapse" data-bs-target="#collapseJson" style="cursor: pointer;">
+                        <span class="fw-semibold text-white small d-flex align-items-center gap-2">
+                            <i class="bi bi-braces text-primary"></i> Structured Student JSON Payload (Phase 2 Match Format)
+                        </span>
+                        <i class="bi bi-chevron-down text-secondary"></i>
+                    </div>
+                    <div id="collapseJson" class="collapse" data-bs-parent="#jsonAccordion">
+                        <div class="p-3 pt-0 border-top border-secondary border-opacity-25 bg-black bg-opacity-40">
+                            <pre class="mb-0 text-info" style="font-size: 0.85rem;"><code>{{ profile.to_dict() | tojson(indent=2) }}</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

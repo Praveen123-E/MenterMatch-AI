@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}Mentor Match AI - Connect Students & Mentors{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Hero Section -->
+    <div class="row justify-content-center text-center my-4">
+        <div class="col-lg-9">
+            <div class="hero-badge">
+                <i class="bi bi-stars text-warning"></i> AI-Powered Mentorship Ecosystem &bull; Phase 1
+            </div>
+            <h1 class="display-4 fw-bold mb-3" style="letter-spacing: -0.02em;">
+                Connecting Tomorrow's Talent with <br class="d-none d-md-block">
+                <span style="background: var(--primary-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Today's Industry Leaders</span>
+            </h1>
+            <p class="lead text-secondary mb-5 mx-auto" style="max-width: 700px; font-size: 1.15rem;">
+                Whether you're a student aspiring to break into tech, or an experienced mentor eager to guide the next generation, register now to build your AI-ready profile.
+            </p>
+        </div>
+    </div>
+
+    <!-- Dual Role Cards -->
+    <div class="row g-4 justify-content-center mb-5">
+        <!-- Student Card -->
+        <div class="col-md-6 col-lg-5">
+            <div class="glass-card card-elevated p-4 p-md-5 h-100 d-flex flex-column justify-content-between position-relative overflow-hidden" style="border-top: 4px solid #3b82f6;">
+                <div class="position-absolute top-0 end-0 p-3 opacity-10">
+                    <i class="bi bi-mortarboard-fill" style="font-size: 8rem; color: #3b82f6;"></i>
+                </div>
+                <div>
+                    <div class="d-inline-flex p-3 rounded-circle bg-primary bg-opacity-10 text-primary mb-3">
+                        <i class="bi bi-mortarboard-fill fs-3"></i>
+                    </div>
+                    <span class="badge badge-student badge-role ms-2">For Students</span>
+                    <h3 class="fw-bold text-white mt-2 mb-3">I am a Student</h3>
+                    <p class="text-secondary mb-4">
+                        Build your learning profile, catalog your technical skills and interests, specify career aspirations, and get matched with top industry mentors.
+                    </p>
+
+                    <ul class="list-unstyled text-secondary mb-4">
+                        <li class="mb-2 d-flex align-items-center gap-2">
+                            <i class="bi bi-check-circle-fill text-info"></i> Share college, degree & career goals
+                        </li>
+                        <li class="mb-2 d-flex align-items-center gap-2">
+                            <i class="bi bi-check-circle-fill text-info"></i> Tag multi-select skills & interests
+                        </li>
+                        <li class="d-flex align-items-center gap-2">
+                            <i class="bi bi-check-circle-fill text-info"></i> Prepared for Phase 2 AI matching
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="d-grid gap-2 pt-3">
+                    <a href="{{ url_for('auth.student_register') }}" class="btn btn-gradient-student py-2 fw-semibold">
+                        Register as Student <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                    <a href="{{ url_for('auth.student_login') }}" class="btn btn-glass py-2 text-center">
+                        Student Login
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mentor Card -->
+        <div class="col-md-6 col-lg-5">
+            <div class="glass-card card-elevated p-4 p-md-5 h-100 d-flex flex-column justify-content-between position-relative overflow-hidden" style="border-top: 4px solid #8b5cf6;">
+                <div class="position-absolute top-0 end-0 p-3 opacity-10">
+                    <i class="bi bi-briefcase-fill" style="font-size: 8rem; color: #8b5cf6;"></i>
+                </div>
+                <div>
+                    <div class="d-inline-flex p-3 rounded-circle bg-purple bg-opacity-10 text-purple-400 mb-3" style="background: rgba(139, 92, 246, 0.15); color: #c084fc;">
+                        <i class="bi bi-briefcase-fill fs-3"></i>
+                    </div>
+                    <span class="badge badge-mentor badge-role ms-2">For Mentors</span>
+                    <h3 class="fw-bold text-white mt-2 mb-3">I am a Mentor</h3>
+                    <p class="text-secondary mb-4">
+                        Share your industry experience, highlight your technical expertise, set your availability schedule, and empower ambitious learners.
+                    </p>
+
+                    <ul class="list-unstyled text-secondary mb-4">
+                        <li class="mb-2 d-flex align-items-center gap-2">
+                            <i class="bi bi-check-circle-fill text-purple-400" style="color: #c084fc;"></i> Company, designation & experience
+                        </li>
+                        <li class="mb-2 d-flex align-items-center gap-2">
+                            <i class="bi bi-check-circle-fill text-purple-400" style="color: #c084fc;"></i> Define expertise & mentorship topics
+                        </li>
+                        <li class="d-flex align-items-center gap-2">
+                            <i class="bi bi-check-circle-fill text-purple-400" style="color: #c084fc;"></i> Flexible availability options
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="d-grid gap-2 pt-3">
+                    <a href="{{ url_for('auth.mentor_register') }}" class="btn btn-gradient-mentor py-2 fw-semibold">
+                        Register as Mentor <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                    <a href="{{ url_for('auth.mentor_login') }}" class="btn btn-glass py-2 text-center">
+                        Mentor Login
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feature Highlights -->
+    <div class="row g-4 text-center mt-4">
+        <div class="col-md-4">
+            <div class="glass-card p-4 h-100">
+                <i class="bi bi-shield-lock-fill text-primary fs-2 mb-3"></i>
+                <h5 class="fw-bold text-white">Role-Based Security</h5>
+                <p class="text-secondary small mb-0">Strict role validation, hashed passwords, and secure session management for all accounts.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="glass-card p-4 h-100">
+                <i class="bi bi-database-check text-info fs-2 mb-3"></i>
+                <h5 class="fw-bold text-white">Structured SQL & Master Skills</h5>
+                <p class="text-secondary small mb-0">Normalized relational schemas with multi-select skills, interests, and expertise tables.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="glass-card p-4 h-100">
+                <i class="bi bi-lightning-charge-fill text-warning fs-2 mb-3"></i>
+                <h5 class="fw-bold text-white">AI-Ready Profile Architecture</h5>
+                <p class="text-secondary small mb-0">Structured profile serialization designed for seamless compatibility with Phase 2 AI matching.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
