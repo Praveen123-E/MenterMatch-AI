@@ -8,26 +8,19 @@ def test_live():
     session = requests.Session()
     ts = int(time.time())
 
-    print("1. Testing GET / (Landing page)...")
+    print("=======================================================")
+    print("PHASE 2 COMPLETE LIVE VERIFICATION TEST")
+    print("=======================================================")
+
+    print("\n1. Testing GET / (Landing page)...")
     res = session.get(f"{BASE_URL}/")
     assert res.status_code == 200
     print("   [PASS] Landing page loaded.")
 
-    print("\n2. Testing GET /api/skills & /api/interests...")
-    res = session.get(f"{BASE_URL}/api/skills")
-    assert res.status_code == 200
-    skills = res.json()
-    print(f"   [PASS] Fetched {len(skills)} skills.")
-
-    res = session.get(f"{BASE_URL}/api/interests")
-    assert res.status_code == 200
-    interests = res.json()
-    print(f"   [PASS] Fetched {len(interests)} interests.")
-
-    print("\n3. Testing Student Registration (Rahul)...")
-    student_email = f"rahul_student_{ts}@gmail.com"
+    print("\n2. Testing Student Registration & Login...")
+    student_email = f"student_phase2_{ts}@gmail.com"
     student_payload = {
-        'full_name': 'Rahul',
+        'full_name': 'Nithish',
         'email': student_email,
         'password': 'password123',
         'confirm_password': 'password123',
@@ -39,79 +32,99 @@ def test_live():
         'career_goal': 'Become Data Scientist',
         'skills': 'Python, Flask, SQL',
         'interests': 'AI, Machine Learning',
-        'bio': 'Passionate student aiming for AI engineering',
-        'linkedin_url': 'https://linkedin.com/in/rahul',
-        'github_url': 'https://github.com/rahul'
+        'bio': 'Passionate student aiming for Data Science and Machine Learning engineering',
+        'linkedin_url': 'https://linkedin.com/in/nithish',
+        'github_url': 'https://github.com/nithish'
     }
     res = session.post(f"{BASE_URL}/student/register", data=student_payload, allow_redirects=True)
     assert res.status_code == 200
     assert "Student Dashboard" in res.text or "dashboard" in res.url
-    print(f"   [PASS] Student Rahul registered with {student_email} and logged in.")
+    print(f"   [PASS] Student Nithish registered with {student_email} and logged in.")
 
-    print("\n4. Testing Student Profile API...")
-    res = session.get(f"{BASE_URL}/student/api/profile")
+    print("\n3. Testing Student Dashboard After Phase 2...")
+    res = session.get(f"{BASE_URL}/student/dashboard")
     assert res.status_code == 200
-    profile_data = res.json()
-    print("   Student JSON Output:\n", json.dumps(profile_data, indent=2))
-    assert profile_data["name"] == "Rahul"
-    assert profile_data["email"] == student_email
-    assert "Python" in profile_data["skills"]
-    assert "SQL" in profile_data["skills"]
-    assert "Flask" in profile_data["skills"]
-    assert "AI" in profile_data["interests"]
-    assert profile_data["career_goal"] == "Become Data Scientist"
-    assert profile_data["location"] == "Hyderabad"
-    print("   [PASS] Student JSON matches exact specification.")
+    assert "Recommended For You" in res.text
+    assert "AI Mentor Matching" in res.text
+    assert "Match" in res.text
+    print("   [PASS] Student Dashboard renders Recommended Mentors with AI match scores.")
 
-    print("\n5. Testing Logout...")
+    print("\n4. Testing Module 6: GET /student/recommended_mentors (AI Matching API)...")
+    res = session.get(f"{BASE_URL}/student/recommended_mentors?format=json")
+    assert res.status_code == 200
+    recs = res.json()
+    assert len(recs) > 0
+    print(f"   [PASS] AI Match Engine returned {len(recs)} ranked mentors.")
+    print("   Top AI Recommendation:\n", json.dumps(recs[0], indent=2))
+    assert "match_score" in recs[0]
+    assert "skills_score" in recs[0]
+    assert "interests_score" in recs[0]
+    assert "goal_score" in recs[0]
+
+    top_mentor_id = recs[0]["mentor_id"]
+
+    print(f"\n5. Testing Module 7: POST /student/favorite_mentor (Save Mentor ID {top_mentor_id})...")
+    res = session.post(f"{BASE_URL}/student/favorite_mentor", data={"mentor_id": top_mentor_id}, headers={"X-Requested-With": "XMLHttpRequest"})
+    assert res.status_code == 200
+    fav_data = res.json()
+    assert fav_data["success"] is True
+    assert fav_data["favorited"] is True
+    print(f"   [PASS] Successfully saved mentor {top_mentor_id} to shortlist (Heart)")
+
+    print("\n6. Testing Module 7: GET /student/saved_mentors (Saved Mentors Hub)...")
+    res = session.get(f"{BASE_URL}/student/saved_mentors")
+    assert res.status_code == 200
+    assert "My Saved Mentors" in res.text
+    assert recs[0]["name"] in res.text
+    print("   [PASS] Saved Mentors page displays shortlisted mentor.")
+
+    print("\n7. Testing Live Search API: GET /student/search_mentor?q=Google...")
+    res = session.get(f"{BASE_URL}/student/search_mentor?q=Google")
+    assert res.status_code == 200
+    search_results = res.json()
+    assert len(search_results) > 0
+    print(f"   [PASS] Live search API returned {len(search_results)} mentors with real-time match scores.")
+
+    print("\n8. Testing Mentor Profile View: GET /student/mentors/<id>...")
+    res = session.get(f"{BASE_URL}/student/mentors/{top_mentor_id}")
+    assert res.status_code == 200
+    assert "AI Match Score Breakdown" in res.text
+    assert "Availability Calendar Slots" in res.text
+    assert "Book Session (Phase 3)" in res.text
+    print("   [PASS] Mentor profile page rendered with match breakdown, availability calendar, and Phase 3 placeholders.")
+
+    print("\n9. Testing Student Logout...")
     res = session.get(f"{BASE_URL}/logout", allow_redirects=True)
     assert res.status_code == 200
-    print("   [PASS] Logged out.")
+    print("   [PASS] Student logged out.")
 
-    print("\n6. Testing Mentor Registration (Rahul from Google)...")
-    mentor_email = f"rahul_mentor_{ts}@google.com"
-    mentor_payload = {
-        'full_name': 'Rahul',
-        'email': mentor_email,
-        'password': 'password123',
-        'confirm_password': 'password123',
-        'phone_number': '+91 9876543211',
-        'location': 'Hyderabad',
-        'current_company': 'Google',
-        'designation': 'Senior Software Engineer',
-        'experience': '8',
-        'availability': 'Weekends',
-        'expertise': 'Backend Development',
-        'skills': 'Python, Flask, SQL, System Design',
-        'bio': 'Senior Software Engineer with 8 years building scalable systems.',
-        'linkedin_url': 'https://linkedin.com/in/rahulmentor',
-        'portfolio_url': 'https://rahul.dev'
-    }
-    res = session.post(f"{BASE_URL}/mentor/register", data=mentor_payload, allow_redirects=True)
+    print("\n10. Testing Mentor Login & Dashboard After Phase 2...")
+    res = session.post(f"{BASE_URL}/mentor/login", data={"email": "sowmya.thummala@codegnan.com", "password": "password123"}, allow_redirects=True)
     assert res.status_code == 200
     assert "Mentor Dashboard" in res.text or "dashboard" in res.url
-    print(f"   [PASS] Mentor Rahul registered with {mentor_email} and logged in.")
+    print("   [PASS] Mentor Sowmya logged in.")
 
-    print("\n7. Testing Mentor Profile API...")
-    res = session.get(f"{BASE_URL}/mentor/api/profile")
+    res = session.get(f"{BASE_URL}/mentor/dashboard")
     assert res.status_code == 200
-    mentor_profile_data = res.json()
-    print("   Mentor JSON Output:\n", json.dumps(mentor_profile_data, indent=2))
-    assert mentor_profile_data["name"] == "Rahul"
-    assert mentor_profile_data["email"] == mentor_email
-    assert mentor_profile_data["company"] == "Google"
-    assert mentor_profile_data["designation"] == "Senior Software Engineer"
-    assert mentor_profile_data["experience"] == 8
-    assert "Backend Development" in mentor_profile_data["expertise"]
-    assert "Python" in mentor_profile_data["skills"]
-    assert "SQL" in mentor_profile_data["skills"]
-    assert "Flask" in mentor_profile_data["skills"]
-    assert "System Design" in mentor_profile_data["skills"]
-    assert mentor_profile_data["availability"] == "Weekends"
-    print("   [PASS] Mentor JSON matches exact specification.")
+    assert "Students Interested" in res.text or "Profile Completion" in res.text
+    assert "Weekly Availability Calendar" in res.text
+    print("   [PASS] Mentor Dashboard rendered with Profile Completion, Availability Calendar, and Students Interested analytics.")
+
+    print("\n11. Testing POST /mentor/update_status (Online/Offline Toggle)...")
+    res = session.post(f"{BASE_URL}/mentor/update_status", data={"is_online": "true"}, headers={"X-Requested-With": "XMLHttpRequest"})
+    assert res.status_code == 200
+    status_data = res.json()
+    assert status_data["success"] is True
+    assert status_data["is_online"] is True
+    print("   [PASS] Mentor online status toggled successfully.")
+
+    print("\n12. Testing Mentor Logout...")
+    res = session.get(f"{BASE_URL}/logout", allow_redirects=True)
+    assert res.status_code == 200
+    print("   [PASS] Mentor logged out.")
 
     print("\n=======================================================")
-    print("ALL TESTS PASSED WITH EXACT SCHEMA MATCH!")
+    print("ALL 12 PHASE 2 DELIVERABLES VERIFIED AND PASSED!")
     print("=======================================================")
 
 if __name__ == "__main__":

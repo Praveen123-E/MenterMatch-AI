@@ -34,17 +34,47 @@
                     {% if current_user.is_authenticated %}
                         {% if current_user.is_student %}
                             <li class="nav-item">
-                                <a class="nav-link nav-link-custom active" href="{{ url_for('student.dashboard') }}">
-                                    <i class="bi bi-mortarboard me-1 text-primary"></i> Student Dashboard
+                                <a class="nav-link nav-link-custom" href="{{ url_for('student.dashboard') }}">
+                                    <i class="bi bi-mortarboard me-1 text-primary"></i> Dashboard
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link nav-link-custom" href="{{ url_for('student.browse_mentors') }}">
+                                    <i class="bi bi-compass me-1 text-info"></i> Browse Mentors
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link nav-link-custom" href="{{ url_for('student.recommended_mentors') }}">
+                                    <i class="bi bi-cpu-fill me-1 text-warning"></i> AI Recommendations
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link nav-link-custom" href="{{ url_for('student.saved_mentors') }}">
+                                    <i class="bi bi-heart-fill me-1 text-danger"></i> Saved Mentors
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link nav-link-custom" href="{{ url_for('student.my_bookings') }}">
+                                    <i class="bi bi-calendar2-check-fill me-1 text-success"></i> My Bookings
                                 </a>
                             </li>
                         {% elif current_user.is_mentor %}
                             <li class="nav-item">
-                                <a class="nav-link nav-link-custom active" href="{{ url_for('mentor.dashboard') }}">
+                                <a class="nav-link nav-link-custom" href="{{ url_for('mentor.dashboard') }}">
                                     <i class="bi bi-briefcase me-1 text-purple-400"></i> Mentor Dashboard
                                 </a>
                             </li>
+                            <li class="nav-item">
+                                <a class="nav-link nav-link-custom" href="{{ url_for('mentor.booking_requests') }}">
+                                    <i class="bi bi-journal-check me-1 text-info"></i> Session Requests
+                                </a>
+                            </li>
                         {% endif %}
+                        <li class="nav-item">
+                            <a class="nav-link nav-link-custom text-muted" href="{{ url_for('admin.dashboard') }}">
+                                <i class="bi bi-speedometer2 me-1"></i> Admin
+                            </a>
+                        </li>
                         
                         <li class="nav-item dropdown ms-lg-2">
                             <a class="nav-link dropdown-toggle d-flex align-items-center gap-2 nav-link-custom" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">

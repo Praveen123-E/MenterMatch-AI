@@ -4,7 +4,7 @@ from flask_login import LoginManager
 
 from config import Config
 from database import db
-from database.seed import seed_skills
+from database.seed import seed_skills, seed_sample_mentors
 from models import User
 
 def create_app(config_class=Config):
@@ -31,16 +31,19 @@ def create_app(config_class=Config):
     from routes.auth import auth_bp
     from routes.student import student_bp
     from routes.mentor import mentor_bp
+    from routes.admin import admin_bp
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(student_bp)
     app.register_blueprint(mentor_bp)
+    app.register_blueprint(admin_bp)
 
-    # Automatically create tables and seed default master skills
+    # Automatically create tables and seed default master skills & sample mentors
     with app.app_context():
         try:
             db.create_all()
             seed_skills()
+            seed_sample_mentors()
             print("Database initialized successfully.")
         except Exception as e:
             print(f"Database initialization error (Check DB connection): {e}")

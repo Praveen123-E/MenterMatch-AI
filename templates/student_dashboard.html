@@ -5,35 +5,170 @@
 {% block content %}
 <div class="container py-5">
     <!-- Top Welcome Banner -->
-    <div class="glass-card p-4 mb-4 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3" style="background: linear-gradient(135deg, rgba(30, 58, 138, 0.4) 0%, rgba(22, 30, 49, 0.8) 100%);">
-        <div class="d-flex align-items-center gap-3">
-            {% if user.profile_pic %}
-                <img src="{{ url_for('static', filename='uploads/' + user.profile_pic) }}" class="rounded-circle border border-2 border-primary shadow" width="70" height="70" style="object-fit: cover;">
-            {% else %}
-                <div class="rounded-circle bg-primary bg-opacity-25 border border-primary text-primary d-flex align-items-center justify-content-center fw-bold fs-3 shadow" style="width: 70px; height: 70px;">
-                    {{ user.full_name[:2].upper() }}
+    <div class="glass-card p-4 mb-4 position-relative overflow-hidden" style="background: linear-gradient(135deg, rgba(30, 58, 138, 0.45) 0%, rgba(88, 28, 135, 0.35) 50%, rgba(22, 30, 49, 0.9) 100%); border-top: 4px solid #6366f1;">
+        <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+            <div class="d-flex align-items-center gap-3">
+                {% if user.profile_pic %}
+                    <img src="{{ url_for('static', filename='uploads/' + user.profile_pic) }}" class="rounded-circle border border-2 border-primary shadow" width="72" height="72" style="object-fit: cover;">
+                {% else %}
+                    <div class="rounded-circle bg-primary bg-opacity-25 border border-primary text-primary d-flex align-items-center justify-content-center fw-bold fs-3 shadow" style="width: 72px; height: 72px;">
+                        {{ user.full_name[:2].upper() }}
+                    </div>
+                {% endif %}
+                <div>
+                    <div class="d-flex align-items-center gap-2">
+                        <h3 class="fw-bold text-white mb-0">Welcome, {{ user.full_name }}</h3>
+                        <span class="badge badge-student badge-role">Student</span>
+                    </div>
+                    <p class="text-secondary mb-0 small mt-1">
+                        <i class="bi bi-building me-1"></i> {{ profile.college }} &bull; <i class="bi bi-geo-alt me-1"></i> {{ user.location }}
+                    </p>
                 </div>
-            {% endif %}
-            <div>
-                <div class="d-flex align-items-center gap-2">
-                    <h3 class="fw-bold text-white mb-0">{{ user.full_name }}</h3>
-                    <span class="badge badge-student badge-role">Student</span>
-                </div>
-                <p class="text-secondary mb-0 small mt-1">
-                    <i class="bi bi-building me-1"></i> {{ profile.college }} &bull; <i class="bi bi-geo-alt me-1"></i> {{ user.location }}
-                </p>
+            </div>
+
+            <!-- Quick Action Buttons -->
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{{ url_for('student.my_bookings') }}" class="btn btn-gradient-primary btn-sm d-flex align-items-center gap-2 shadow">
+                    <i class="bi bi-calendar2-check-fill"></i> My Bookings ({{ my_bookings|length if my_bookings else 0 }})
+                </a>
+                <a href="{{ url_for('student.browse_mentors') }}" class="btn btn-glass btn-sm d-flex align-items-center gap-2">
+                    <i class="bi bi-compass-fill text-info"></i> Browse Mentors
+                </a>
+                <a href="{{ url_for('student.recommended_mentors') }}" class="btn btn-glass btn-sm d-flex align-items-center gap-2 text-warning">
+                    <i class="bi bi-cpu-fill"></i> AI Top Matches
+                </a>
+                <a href="{{ url_for('student.saved_mentors') }}" class="btn btn-glass btn-sm d-flex align-items-center gap-2 text-danger">
+                    <i class="bi bi-heart-fill"></i> Saved ({{ saved_count }})
+                </a>
+                <a href="{{ url_for('auth.logout') }}" class="btn btn-outline-danger btn-sm d-flex align-items-center gap-2">
+                    <i class="bi bi-box-arrow-right"></i> Logout
+                </a>
             </div>
         </div>
-        <div class="d-flex gap-2">
-            <a href="{{ url_for('student.api_profile') }}" target="_blank" class="btn btn-glass btn-sm d-flex align-items-center gap-2">
-                <i class="bi bi-code-slash text-info"></i> View Raw JSON
-            </a>
-            <a href="{{ url_for('auth.logout') }}" class="btn btn-outline-danger btn-sm d-flex align-items-center gap-2">
-                <i class="bi bi-box-arrow-right"></i> Logout
-            </a>
+
+        <!-- Quick Platform Metrics Bar -->
+        <hr class="border-secondary border-opacity-25 my-3">
+        <div class="row g-3 text-center text-md-start">
+            <div class="col-6 col-md-3">
+                <div class="small text-muted text-uppercase fw-semibold">Available Mentors</div>
+                <div class="fs-4 fw-bold text-white">{{ total_mentors }} Mentors</div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="small text-muted text-uppercase fw-semibold">Online Mentors</div>
+                <div class="fs-4 fw-bold text-success">🟢 {{ online_mentors }} Active</div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="small text-muted text-uppercase fw-semibold">Saved / Shortlisted</div>
+                <div class="fs-4 fw-bold text-danger">❤ {{ saved_count }} Saved</div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="small text-muted text-uppercase fw-semibold">AI Match Engine</div>
+                <div class="fs-4 fw-bold text-info">✨ Active & Vectorized</div>
+            </div>
         </div>
     </div>
 
+    <!-- MODULE 6: RECOMMENDED FOR YOU (AI MATCHING SECTION) -->
+    <div class="glass-card p-4 mb-4" style="background: linear-gradient(135deg, rgba(99, 102, 241, 0.12) 0%, rgba(168, 85, 247, 0.1) 100%); border-left: 4px solid #8b5cf6;">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+            <div>
+                <div class="hero-badge mb-1" style="font-size: 0.75rem;">
+                    <i class="bi bi-stars text-warning"></i> Module 6 &bull; AI Mentor Matching
+                </div>
+                <h4 class="fw-bold text-white mb-0">Recommended For You</h4>
+                <p class="text-secondary small mb-0">Calculated via 40% Skills + 30% Interests + 30% Career Goal formula</p>
+            </div>
+            <div>
+                <a href="{{ url_for('student.recommended_mentors') }}" class="btn btn-sm btn-glass text-warning d-inline-flex align-items-center gap-1">
+                    <span>View All Recommendations</span> <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+        <div class="row g-3">
+            {% for rec in recommended_mentors %}
+                {% set mentor = rec.mentor %}
+                {% set mentor_prof = rec.profile %}
+                <div class="col-lg-4 col-md-6">
+                    <div class="glass-card p-3 h-100 d-flex flex-column justify-content-between position-relative border-secondary border-opacity-30" style="background: rgba(0,0,0,0.35);">
+                        <!-- Match Score Badge -->
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div class="d-flex align-items-center gap-2">
+                                {% if mentor.profile_picture %}
+                                    <img src="{{ url_for('static', filename='uploads/' + mentor.profile_picture) }}" class="rounded-circle border border-primary" width="46" height="46" style="object-fit: cover;">
+                                {% else %}
+                                    <div class="rounded-circle bg-purple-600 bg-opacity-25 border border-purple text-purple-300 d-flex align-items-center justify-content-center fw-bold fs-5" style="width: 46px; height: 46px; background: rgba(139,92,246,0.25); color: #c084fc;">
+                                        {{ mentor.name[:2].upper() }}
+                                    </div>
+                                {% endif %}
+                                <div>
+                                    <h6 class="fw-bold text-white mb-0">{{ mentor.name }}</h6>
+                                    <span class="text-purple-400 small" style="color: #c084fc; font-size: 0.78rem;">
+                                        {{ mentor_prof.company if mentor_prof else 'Tech' }}
+                                    </span>
+                                </div>
+                            </div>
+                            
+                            <!-- Score Gauge Pill -->
+                            <div class="text-end">
+                                <span class="badge {% if rec.match_score >= 85 %}bg-success{% elif rec.match_score >= 70 %}bg-primary{% else %}bg-secondary{% endif %} py-1 px-2 fs-6 rounded-pill shadow-sm">
+                                    <i class="bi bi-lightning-charge-fill me-1"></i> {{ rec.match_score }}% Match
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Match Breakdown Pills -->
+                        <div class="p-2 rounded bg-black bg-opacity-30 border border-secondary border-opacity-25 mb-3">
+                            <div class="row g-1 text-center" style="font-size: 0.72rem;">
+                                <div class="col-4">
+                                    <span class="text-muted d-block">Skills (40%)</span>
+                                    <strong class="text-info">{{ rec.skills_score }}%</strong>
+                                </div>
+                                <div class="col-4 border-start border-end border-secondary border-opacity-25">
+                                    <span class="text-muted d-block">Interests (30%)</span>
+                                    <strong class="text-purple-400" style="color: #c084fc;">{{ rec.interests_score }}%</strong>
+                                </div>
+                                <div class="col-4">
+                                    <span class="text-muted d-block">Goal (30%)</span>
+                                    <strong class="text-warning">{{ rec.goal_score }}%</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Top Skills -->
+                        <div class="mb-3">
+                            <div class="d-flex flex-wrap gap-1">
+                                {% for us in mentor.user_skills[:3] %}
+                                    <span class="tag-chip tag-chip-student py-0 px-2" style="font-size: 0.72rem;">
+                                        {{ us.skill.skill_name }}
+                                    </span>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons: View Profile & Save -->
+                        <div class="d-flex gap-2 pt-2 border-top border-secondary border-opacity-25">
+                            <a href="{{ url_for('student.mentor_detail', mentor_id=mentor.id) }}" class="btn btn-glass btn-sm flex-grow-1 py-1">
+                                View Profile
+                            </a>
+                            <form action="{{ url_for('student.favorite_mentor') }}" method="POST" class="mb-0">
+                                <input type="hidden" name="mentor_id" value="{{ mentor.id }}">
+                                <button type="submit" class="btn btn-sm {% if rec.is_favorited %}btn-danger{% else %}btn-outline-danger{% endif %} py-1 px-2" title="Save Mentor">
+                                    <i class="bi bi-heart{% if rec.is_favorited %}-fill{% endif %}"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <div class="col-12 text-center py-4 text-secondary">
+                    No recommendations available yet. Browse our mentor catalog to explore matches!
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Main Content Row -->
     <div class="row g-4">
         <!-- Left Column: Profile Summary & Academic Details -->
         <div class="col-lg-4">
@@ -96,26 +231,36 @@
                 <h5 class="fw-bold text-white mb-2 d-flex align-items-center gap-2">
                     <i class="bi bi-quote text-primary"></i> About Me
                 </h5>
-                <p class="text-secondary small mb-0">{{ profile.bio }}</p>
+                <p class="text-secondary small mb-0" style="line-height: 1.6;">
+                    {{ profile.bio }}
+                </p>
             </div>
             {% endif %}
         </div>
 
-        <!-- Right Column: Skills, Interests, Career Goal & AI Readiness -->
+        <!-- Right Column: Career Goals, Skills & Interests -->
         <div class="col-lg-8">
-            <!-- Career Goal Banner -->
-            <div class="glass-card p-4 mb-4" style="border-left: 4px solid #3b82f6;">
-                <span class="text-info text-uppercase fw-bold small"><i class="bi bi-flag-fill me-1"></i> Target Career Goal</span>
-                <h4 class="text-white fw-bold mt-1 mb-0">{{ profile.career_goal }}</h4>
+            <!-- Career Goal Card -->
+            <div class="glass-card p-4 mb-4" style="border-left: 4px solid #6366f1;">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <i class="bi bi-bullseye fs-4 text-primary"></i>
+                    <h5 class="fw-bold text-white mb-0">Career Goal & Aspirations</h5>
+                </div>
+                <p class="text-white fs-5 fw-semibold mb-0" style="color: #a5b4fc !important;">
+                    "{{ profile.career_goal }}"
+                </p>
+                <div class="text-secondary small mt-2">
+                    <i class="bi bi-info-circle me-1 text-info"></i> Used by the AI Match Engine (30% weight) to recommend relevant mentors.
+                </div>
             </div>
 
-            <!-- Skills & Interests Cards -->
+            <!-- Skills & Interests -->
             <div class="row g-3 mb-4">
-                <!-- Known Skills -->
+                <!-- Skills -->
                 <div class="col-md-6">
                     <div class="glass-card p-4 h-100">
                         <h5 class="fw-bold text-white mb-3 d-flex align-items-center gap-2">
-                            <i class="bi bi-code-square text-info"></i> Technical Skills
+                            <i class="bi bi-code-slash text-info"></i> Technical Skills (40% Match)
                         </h5>
                         <div class="d-flex flex-wrap gap-2">
                             {% for us in user.user_skills %}
@@ -123,64 +268,43 @@
                                     <i class="bi bi-check2"></i> {{ us.skill.skill_name }}
                                 </span>
                             {% else %}
-                                <span class="text-muted small">No skills added yet.</span>
+                                <span class="text-muted small">No skills registered.</span>
                             {% endfor %}
                         </div>
                     </div>
                 </div>
 
-                <!-- Learning Interests -->
+                <!-- Interests -->
                 <div class="col-md-6">
                     <div class="glass-card p-4 h-100">
                         <h5 class="fw-bold text-white mb-3 d-flex align-items-center gap-2">
-                            <i class="bi bi-compass text-warning"></i> Learning Interests
+                            <i class="bi bi-heart text-warning"></i> Domain Interests (30% Match)
                         </h5>
                         <div class="d-flex flex-wrap gap-2">
                             {% for ui in user.user_interests %}
-                                <span class="tag-chip" style="background: rgba(245, 158, 11, 0.18); border-color: rgba(245, 158, 11, 0.4); color: #fde68a;">
-                                    <i class="bi bi-star-fill text-warning" style="font-size:10px;"></i> {{ ui.interest.interest_name }}
+                                <span class="tag-chip tag-chip-mentor">
+                                    <i class="bi bi-stars"></i> {{ ui.interest.interest_name }}
                                 </span>
                             {% else %}
-                                <span class="text-muted small">No interests added yet.</span>
+                                <span class="text-muted small">No interests registered.</span>
                             {% endfor %}
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- AI Engine Readiness Banner -->
-            <div class="glass-card p-4 mb-4 bg-gradient position-relative overflow-hidden" style="background: rgba(16, 185, 129, 0.08); border-color: rgba(16, 185, 129, 0.3);">
-                <div class="d-flex align-items-start gap-3">
-                    <div class="p-3 rounded-circle bg-success bg-opacity-20 text-success">
-                        <i class="bi bi-cpu fs-3"></i>
-                    </div>
-                    <div>
-                        <div class="d-flex align-items-center gap-2">
-                            <h5 class="fw-bold text-white mb-0">Phase 1 Complete: AI Profile Synchronized</h5>
-                            <span class="badge bg-success small">Ready</span>
-                        </div>
-                        <p class="text-secondary small mt-1 mb-2">
-                            Your skills, academic credentials, and career ambitions have been securely stored in the SQL database and vectorized for the Phase 2 AI matching engine.
-                        </p>
-                        <div class="progress" style="height: 6px; background: rgba(255,255,255,0.1);">
-                            <div class="progress-bar bg-success" role="progressbar" style="width: 100%;" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- JSON Format Accordion -->
+            <!-- JSON Payload View -->
             <div class="accordion" id="jsonAccordion">
                 <div class="glass-card overflow-hidden">
-                    <div class="p-3 d-flex justify-content-between align-items-center cursor-pointer" data-bs-toggle="collapse" data-bs-target="#collapseJson" style="cursor: pointer;">
+                    <div class="p-3 d-flex justify-content-between align-items-center" data-bs-toggle="collapse" data-bs-target="#collapseJson" style="cursor: pointer;">
                         <span class="fw-semibold text-white small d-flex align-items-center gap-2">
-                            <i class="bi bi-braces text-primary"></i> Structured Student JSON Payload (Phase 2 Match Format)
+                            <i class="bi bi-braces text-primary"></i> Structured Student JSON Payload (Phase 2 Vectorized)
                         </span>
                         <i class="bi bi-chevron-down text-secondary"></i>
                     </div>
                     <div id="collapseJson" class="collapse" data-bs-parent="#jsonAccordion">
-                        <div class="p-3 pt-0 border-top border-secondary border-opacity-25 bg-black bg-opacity-40">
-                            <pre class="mb-0 text-info" style="font-size: 0.85rem;"><code>{{ profile.to_dict() | tojson(indent=2) }}</code></pre>
+                        <div class="p-3 bg-black bg-opacity-50 border-top border-secondary border-opacity-25">
+                            <pre class="text-info mb-0" style="font-size: 0.85rem; max-height: 250px; overflow-y: auto;"><code>{{ profile.to_dict() | tojson(indent=2) }}</code></pre>
                         </div>
                     </div>
                 </div>

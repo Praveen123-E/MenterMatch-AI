@@ -1,5 +1,6 @@
 import os
 import uuid
+from datetime import datetime, timezone
 from flask import Blueprint, render_template, request, redirect, url_for, flash, jsonify, current_app
 from flask_login import login_user, logout_user, login_required, current_user
 from werkzeug.utils import secure_filename
@@ -336,6 +337,10 @@ def mentor_login():
             flash(f"This email is registered as a {user.role.capitalize()}. Please use Student Login.", "info")
             return redirect(url_for('auth.student_login'))
 
+        user.is_online = True
+        user.last_active = datetime.now(timezone.utc)
+        db.session.commit()
+
         login_user(user)
         flash(f"Welcome back, {user.name}!", "success")
         next_page = request.args.get('next')
@@ -348,6 +353,10 @@ def mentor_login():
 @auth_bp.route('/logout')
 @login_required
 def logout():
+    if current_user.is_authenticated:
+        current_user.is_online = False
+        current_user.last_active = datetime.now(timezone.utc)
+        db.session.commit()
     logout_user()
     flash("You have been successfully logged out.", "info")
     return redirect(url_for('auth.index'))

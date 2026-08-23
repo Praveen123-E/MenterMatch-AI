@@ -31,3 +31,14 @@ class Config:
         SQLALCHEMY_DATABASE_URI = f"sqlite:///{os.path.join(BASE_DIR, 'mentor_match.db')}"
 
     SQLALCHEMY_TRACK_MODIFICATIONS = False
+
+    # Gmail SMTP Email Configuration (Phase 3 Notification Engine)
+    MAIL_SERVER = os.environ.get('MAIL_SERVER', 'smtp.gmail.com')
+    MAIL_PORT = int(os.environ.get('MAIL_PORT', 587))
+    MAIL_USE_TLS = os.environ.get('MAIL_USE_TLS', 'true').lower() in ['true', 'on', '1']
+    MAIL_USERNAME = os.environ.get('MAIL_USERNAME', 'praveenkumar45304@gmail.com')
+    MAIL_PASSWORD = os.environ.get('MAIL_PASSWORD', '')  # 16-character Google App Password
+    MAIL_DEFAULT_SENDER = os.environ.get('MAIL_DEFAULT_SENDER', 'praveenkumar45304@gmail.com')
+    
+    # Dump/Target recipient for booking request, accept, and reject alerts
+    NOTIFICATION_DUMP_EMAIL = os.environ.get('NOTIFICATION_DUMP_EMAIL', 'praveenkumar45304@gmail.com')

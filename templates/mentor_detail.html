@@ -1,0 +1,351 @@
+{% extends "base.html" %}
+
+{% block title %}{{ mentor.name }} - Mentor Profile{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Back Button -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <a href="{{ url_for('student.browse_mentors') }}" class="btn btn-glass btn-sm d-inline-flex align-items-center gap-2">
+            <i class="bi bi-arrow-left"></i> Back to All Mentors
+        </a>
+        
+        {% if match_info %}
+            <span class="badge {% if match_info.final_score >= 85 %}bg-success{% elif match_info.final_score >= 70 %}bg-primary{% else %}bg-secondary{% endif %} py-2 px-3 fs-6 rounded-pill shadow-sm">
+                <i class="bi bi-lightning-charge-fill me-1"></i> {{ match_info.final_score|int }}% AI Match Score
+            </span>
+        {% endif %}
+    </div>
+
+    <!-- Main Mentor Profile Header Banner -->
+    <div class="glass-card p-4 p-md-5 mb-4 position-relative overflow-hidden" style="background: linear-gradient(135deg, rgba(88, 28, 135, 0.35) 0%, rgba(22, 30, 49, 0.85) 100%); border-top: 4px solid #8b5cf6;">
+        <div class="row align-items-center g-4">
+            <div class="col-md-auto text-center text-md-start">
+                {% if mentor.profile_picture %}
+                    <img src="{{ url_for('static', filename='uploads/' + mentor.profile_picture) }}" class="rounded-circle border border-3 border-purple-400 shadow-lg" width="105" height="105" style="object-fit: cover; border-color: #c084fc !important;">
+                {% else %}
+                    <div class="rounded-circle text-purple-400 d-inline-flex align-items-center justify-content-center fw-bold fs-2 shadow-lg" style="width: 105px; height: 105px; background: rgba(168, 85, 247, 0.25); border: 2px solid #c084fc; color: #c084fc;">
+                        {{ mentor.name[:2].upper() if mentor.name else 'M' }}
+                    </div>
+                {% endif %}
+            </div>
+            
+            <div class="col-md">
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                    <h2 class="fw-bold text-white mb-0">{{ mentor.name }}</h2>
+                    {% if mentor.is_online %}
+                        <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-40 py-1 px-3 rounded-pill small">
+                            🟢 Online Now
+                        </span>
+                    {% else %}
+                        <span class="badge bg-secondary bg-opacity-25 text-secondary border border-secondary border-opacity-40 py-1 px-3 rounded-pill small">
+                            ⚪ Offline (Last active: {{ mentor.last_active_formatted }})
+                        </span>
+                    {% endif %}
+                </div>
+                
+                <div class="fs-5 text-purple-400 fw-semibold mb-2" style="color: #c084fc;">
+                    {{ profile.designation if profile else 'Industry Mentor' }} at <span class="text-white fw-bold">{{ profile.company if profile else 'Tech' }}</span>
+                </div>
+
+                <div class="d-flex flex-wrap gap-3 text-secondary small">
+                    <span><i class="bi bi-briefcase me-1"></i> {{ profile.experience_years if profile else 1 }} Years Experience</span>
+                    <span>&bull;</span>
+                    <span><i class="bi bi-geo-alt me-1 text-danger"></i> {{ profile.location if profile and profile.location else 'Remote' }}</span>
+                    <span>&bull;</span>
+                    <span><i class="bi bi-clock-history me-1 text-info"></i> {{ profile.availability if profile else 'Flexible' }}</span>
+                </div>
+            </div>
+
+            <!-- Action Buttons: Book Session & Shortlist -->
+            <div class="col-md-auto text-md-end">
+                <div class="d-flex flex-column flex-sm-row gap-2">
+                    <button class="btn btn-gradient-primary py-2 px-4 fw-semibold shadow" type="button" data-bs-toggle="modal" data-bs-target="#bookSessionModal">
+                        <i class="bi bi-calendar-plus me-1"></i> Book Session
+                    </button>
+                    <!-- Module 7: Favorite Mentor Form -->
+                    <form action="{{ url_for('student.favorite_mentor') }}" method="POST" class="mb-0">
+                        <input type="hidden" name="mentor_id" value="{{ mentor.id }}">
+                        <button type="submit" class="btn {% if is_favorited %}btn-danger{% else %}btn-glass text-danger{% endif %} py-2 px-3 fw-semibold w-100">
+                            <i class="bi bi-heart{% if is_favorited %}-fill{% endif %} me-1"></i>
+                            {% if is_favorited %}Saved to Favorites ❤{% else %}Save Mentor{% endif %}
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Match Breakdown Card if student is viewing -->
+    {% if match_info %}
+    <div class="glass-card p-4 mb-4" style="background: linear-gradient(135deg, rgba(99, 102, 241, 0.12) 0%, rgba(168, 85, 247, 0.12) 100%); border-left: 4px solid #6366f1;">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div>
+                <h5 class="fw-bold text-white mb-1 d-flex align-items-center gap-2">
+                    <i class="bi bi-cpu-fill text-warning"></i> AI Match Score Breakdown (Module 6)
+                </h5>
+                <span class="text-secondary small">Formula: (40% Skills) + (30% Interests) + (30% Career Goal)</span>
+            </div>
+            <div class="d-flex gap-3 text-center">
+                <div class="p-2 px-3 rounded bg-black bg-opacity-40 border border-secondary border-opacity-25">
+                    <span class="text-muted small d-block">Skills (40%)</span>
+                    <strong class="text-info fs-5">{{ match_info.skills_score|int }}%</strong>
+                </div>
+                <div class="p-2 px-3 rounded bg-black bg-opacity-40 border border-secondary border-opacity-25">
+                    <span class="text-muted small d-block">Interests (30%)</span>
+                    <strong class="text-purple-300 fs-5" style="color: #c084fc;">{{ match_info.interests_score|int }}%</strong>
+                </div>
+                <div class="p-2 px-3 rounded bg-black bg-opacity-40 border border-secondary border-opacity-25">
+                    <span class="text-muted small d-block">Goal (30%)</span>
+                    <strong class="text-warning fs-5">{{ match_info.goal_score|int }}%</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Profile Details Grid (Module 5) -->
+    <div class="row g-4">
+        <!-- Left: Bio, Expertise, Skills, Interests & Calendar -->
+        <div class="col-lg-8">
+            <!-- Bio Card -->
+            <div class="glass-card p-4 mb-4">
+                <h5 class="fw-bold text-white mb-3 d-flex align-items-center gap-2">
+                    <i class="bi bi-person-lines-fill text-purple-400" style="color: #c084fc;"></i> Mentor Bio & Philosophy
+                </h5>
+                <p class="text-secondary leading-relaxed mb-0" style="line-height: 1.75; font-size: 0.98rem;">
+                    {{ profile.bio if profile and profile.bio else 'No bio provided.' }}
+                </p>
+            </div>
+
+            <!-- Module 4: Availability Calendar Time Slots -->
+            <div class="glass-card p-4 mb-4" style="border-left: 4px solid #3b82f6;">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold text-white mb-0 d-flex align-items-center gap-2">
+                        <i class="bi bi-calendar-week-fill text-info"></i> Availability Calendar Slots (Module 4)
+                    </h5>
+                    <span class="badge bg-info bg-opacity-15 text-info border border-info border-opacity-30 py-1 px-2 rounded-pill small">
+                        Weekly Schedule
+                    </span>
+                </div>
+
+                {% if mentor.availability_slots %}
+                    <div class="row g-3">
+                        {% for slot in mentor.availability_slots %}
+                            <div class="col-md-6 col-lg-4">
+                                <div class="p-3 rounded bg-black bg-opacity-30 border border-secondary border-opacity-25 h-100">
+                                    <div class="d-flex align-items-center gap-2 mb-1">
+                                        <i class="bi bi-clock-fill text-info"></i>
+                                        <span class="fw-bold text-white">{{ slot.day_name }}</span>
+                                    </div>
+                                    <div class="text-info small fw-medium">
+                                        {{ slot.time_slot_formatted }}
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="p-3 rounded bg-black bg-opacity-20 text-secondary small">
+                        <i class="bi bi-info-circle me-1"></i> General availability: <strong>{{ profile.availability if profile else 'Flexible' }}</strong>. Individual weekly calendar slots will be updated soon.
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Core Expertise Domains -->
+            <div class="glass-card p-4 mb-4" style="border-left: 4px solid #8b5cf6;">
+                <h5 class="fw-bold text-white mb-3 d-flex align-items-center gap-2">
+                    <i class="bi bi-patch-check-fill text-purple-400" style="color: #c084fc;"></i> Core Areas of Expertise
+                </h5>
+                <div class="d-flex flex-wrap gap-2">
+                    {% for me in mentor.mentor_expertise %}
+                        <span class="tag-chip tag-chip-mentor py-2 px-3 fs-6">
+                            <i class="bi bi-check-circle-fill me-1 text-purple-400"></i> {{ me.expertise_area }}
+                        </span>
+                    {% else %}
+                        <span class="text-muted small">No specific expertise areas listed.</span>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Technical Skills Stack -->
+            <div class="glass-card p-4 mb-4">
+                <h5 class="fw-bold text-white mb-3 d-flex align-items-center gap-2">
+                    <i class="bi bi-tools text-info"></i> Technical Skills & Languages
+                </h5>
+                <div class="d-flex flex-wrap gap-2">
+                    {% for us in mentor.user_skills %}
+                        <span class="tag-chip tag-chip-student py-2 px-3">
+                            <i class="bi bi-code-slash me-1"></i> {{ us.skill.skill_name }}
+                        </span>
+                    {% else %}
+                        <span class="text-muted small">No technical skills listed.</span>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Reviews & Ratings Section (Phase 4 Placeholder) -->
+            <div class="glass-card p-4 mb-4" style="background: rgba(255, 255, 255, 0.02);">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold text-white mb-0 d-flex align-items-center gap-2">
+                        <i class="bi bi-star-fill text-warning"></i> Mentee Reviews & Ratings
+                    </h5>
+                    <span class="badge bg-warning bg-opacity-20 text-warning border border-warning border-opacity-40 py-1 px-2 rounded-pill small">
+                        Phase 4: Feedback Hub
+                    </span>
+                </div>
+                <div class="p-3 rounded bg-black bg-opacity-20 text-secondary small d-flex align-items-center gap-3">
+                    <div class="fs-2 text-warning fw-bold">5.0</div>
+                    <div>
+                        <div class="text-white fw-semibold">⭐⭐⭐⭐⭐ Outstanding Mentorship Track</div>
+                        <span class="text-muted">Student session reviews, badges, and recommendations will be populated in Phase 4.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Profile Metadata & Public Links -->
+        <div class="col-lg-4">
+            <div class="glass-card p-4 mb-4">
+                <h5 class="fw-bold text-white mb-3 d-flex align-items-center gap-2">
+                    <i class="bi bi-info-circle text-info"></i> Quick Overview
+                </h5>
+
+                <div class="mb-3 pb-2 border-bottom border-secondary border-opacity-25">
+                    <span class="text-muted small text-uppercase fw-semibold">Company</span>
+                    <div class="text-white fw-bold">{{ profile.company if profile else 'N/A' }}</div>
+                </div>
+
+                <div class="mb-3 pb-2 border-bottom border-secondary border-opacity-25">
+                    <span class="text-muted small text-uppercase fw-semibold">Designation</span>
+                    <div class="text-white">{{ profile.designation if profile else 'N/A' }}</div>
+                </div>
+
+                <div class="mb-3 pb-2 border-bottom border-secondary border-opacity-25">
+                    <span class="text-muted small text-uppercase fw-semibold">Total Industry Experience</span>
+                    <div class="text-purple-400 fw-bold fs-5" style="color: #c084fc;">
+                        {{ profile.experience_years if profile else 1 }} Years
+                    </div>
+                </div>
+
+                <div class="mb-3 pb-2 border-bottom border-secondary border-opacity-25">
+                    <span class="text-muted small text-uppercase fw-semibold">Location / Base</span>
+                    <div class="text-white"><i class="bi bi-geo-alt me-1 text-danger"></i> {{ profile.location if profile and profile.location else 'Remote' }}</div>
+                </div>
+
+                <div class="mb-3 pb-2 border-bottom border-secondary border-opacity-25">
+                    <span class="text-muted small text-uppercase fw-semibold">General Availability</span>
+                    <div class="mt-1">
+                        <span class="badge bg-info bg-opacity-20 text-info border border-info border-opacity-40 py-1 px-2">
+                            <i class="bi bi-clock me-1"></i> {{ profile.availability if profile else 'Flexible' }}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="mb-3 pb-2 border-bottom border-secondary border-opacity-25">
+                    <span class="text-muted small text-uppercase fw-semibold">Online Status</span>
+                    <div class="mt-1 text-white">
+                        {% if mentor.is_online %}
+                            <span class="text-success fw-semibold"><i class="bi bi-circle-fill small me-1"></i> Online Now</span>
+                        {% else %}
+                            <span class="text-secondary"><i class="bi bi-circle small me-1"></i> Offline</span>
+                            <div class="text-muted small" style="font-size: 0.75rem;">Last active: {{ mentor.last_active_formatted }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div>
+                    <span class="text-muted small text-uppercase fw-semibold">Professional Links</span>
+                    <div class="d-flex flex-column gap-2 mt-2">
+                        {% if profile and profile.linkedin_url %}
+                            <a href="{{ profile.linkedin_url }}" target="_blank" class="btn btn-sm btn-glass text-info d-flex align-items-center justify-content-between">
+                                <span><i class="bi bi-linkedin me-2"></i> LinkedIn Profile</span>
+                                <i class="bi bi-box-arrow-up-right small"></i>
+                            </a>
+                        {% endif %}
+                        {% if profile and profile.portfolio_url %}
+                            <a href="{{ profile.portfolio_url }}" target="_blank" class="btn btn-sm btn-glass text-warning d-flex align-items-center justify-content-between">
+                                <span><i class="bi bi-globe me-2"></i> Portfolio / Website</span>
+                                <i class="bi bi-box-arrow-up-right small"></i>
+                            </a>
+                        {% endif %}
+                        {% if not (profile and profile.linkedin_url) and not (profile and profile.portfolio_url) %}
+                            <span class="text-muted small">No external links provided.</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Book Session Card -->
+            <div class="glass-card p-4 text-center" style="background: linear-gradient(135deg, rgba(99, 102, 241, 0.15) 0%, rgba(139, 92, 246, 0.15) 100%);">
+                <i class="bi bi-calendar2-check-fill text-primary fs-1 mb-2"></i>
+                <h5 class="text-white fw-bold mb-1">Ready to Connect?</h5>
+                <p class="text-secondary small mb-3">Book 1:1 mentorship, resume reviews, or technical mock interviews.</p>
+                <button class="btn btn-gradient-primary w-100 py-2 fw-semibold" type="button" data-bs-toggle="modal" data-bs-target="#bookSessionModal">
+                    Schedule Mentorship Session
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal 1: Book Session Modal -->
+<div class="modal fade" id="bookSessionModal" tabindex="-1" aria-labelledby="bookSessionModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content glass-card border-0" style="background: #111827; border: 1px solid rgba(255,255,255,0.15) !important;">
+            <div class="modal-header border-secondary border-opacity-25">
+                <h5 class="modal-title text-white fw-bold d-flex align-items-center gap-2" id="bookSessionModalLabel">
+                    <i class="bi bi-calendar-plus text-primary"></i> Book Session with {{ mentor.name }}
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form action="{{ url_for('student.book_session') }}" method="POST">
+                <input type="hidden" name="mentor_id" value="{{ mentor.id }}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label text-white fw-semibold small text-uppercase">Mentorship Topic / Focus Area</label>
+                        <input type="text" name="topic" class="form-control" required placeholder="e.g. Flask Project Guidance, System Design">
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-6">
+                            <label class="form-label text-white fw-semibold small text-uppercase">Select Date</label>
+                            <input type="date" name="booking_date" class="form-control" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label text-white fw-semibold small text-uppercase">Start Time</label>
+                            <input type="time" name="start_time" class="form-control" required value="19:00">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label text-white fw-semibold small text-uppercase">Duration</label>
+                        <select name="duration" class="form-select" required>
+                            <option value="30">30 Minutes</option>
+                            <option value="45">45 Minutes</option>
+                            <option value="60" selected>60 Minutes (1 Hour)</option>
+                        </select>
+                    </div>
+
+                    {% if mentor.availability_slots %}
+                        <div class="p-2 rounded bg-black bg-opacity-30 border border-secondary border-opacity-25">
+                            <span class="text-primary small fw-semibold d-block mb-1">Available Weekly Slots:</span>
+                            <div class="d-flex flex-wrap gap-1">
+                                {% for slot in mentor.availability_slots %}
+                                    <span class="badge bg-dark text-info border border-secondary border-opacity-40 small">
+                                        {{ slot.day_name[:3] }}: {{ slot.time_slot_formatted }}
+                                    </span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="modal-footer border-secondary border-opacity-25">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-gradient-primary">Send Booking Request</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

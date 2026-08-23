@@ -13,6 +13,8 @@ class User(UserMixin, db.Model):
     password = db.Column(db.String(255), nullable=False)
     phone = db.Column(db.String(20), nullable=True)
     profile_picture = db.Column(db.String(255), nullable=True)
+    is_online = db.Column(db.Boolean, default=True)
+    last_active = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
     created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
 
     # Relationships
@@ -21,6 +23,13 @@ class User(UserMixin, db.Model):
     user_skills = db.relationship('UserSkill', backref='user', cascade='all, delete-orphan')
     user_interests = db.relationship('UserInterest', backref='user', cascade='all, delete-orphan')
     mentor_expertise = db.relationship('MentorExpertise', backref='user', cascade='all, delete-orphan')
+    availability_slots = db.relationship('MentorAvailability', backref='mentor_user', cascade='all, delete-orphan')
+
+    @property
+    def last_active_formatted(self):
+        if self.last_active:
+            return self.last_active.strftime('%d-%b-%Y %I:%M %p')
+        return 'Recently'
 
     @property
     def full_name(self):
@@ -43,6 +52,15 @@ class User(UserMixin, db.Model):
     @property
     def is_mentor(self):
         return self.role == 'mentor'
+
+    @property
+    def favorite_mentor_ids(self):
+        if not self.is_student:
+            return set()
+        return {fav.mentor_id for fav in self.favorites_saved}
+
+    def is_mentor_favorited(self, mentor_id):
+        return mentor_id in self.favorite_mentor_ids
 
     def __repr__(self):
         return f"<User {self.email} ({self.role})>"

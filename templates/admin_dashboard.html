@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Monitoring Dashboard - Mentor Match AI{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Header Banner -->
+    <div class="glass-card p-4 p-md-5 mb-4 position-relative overflow-hidden" style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.25) 0%, rgba(30, 58, 138, 0.4) 50%, rgba(22, 30, 49, 0.9) 100%); border-top: 4px solid #10b981;">
+        <div class="row align-items-center g-4">
+            <div class="col-md-8">
+                <div class="hero-badge mb-2 text-success">
+                    <i class="bi bi-speedometer2 text-success me-1"></i> Module 10 &bull; Admin Operations Hub
+                </div>
+                <h2 class="fw-bold text-white mb-2">Admin Monitoring Dashboard</h2>
+                <p class="text-secondary mb-0">System-wide platform analytics: Users, Session Bookings, Acceptance Rates, and Completion Metrics.</p>
+            </div>
+            <div class="col-md-4 text-md-end">
+                <span class="badge bg-success bg-opacity-20 text-success border border-success border-opacity-40 px-3 py-2 fs-6 rounded-pill">
+                    <i class="bi bi-shield-lock-fill me-1"></i> System Active & Monitoring
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Analytics Metric Cards Grid -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-4 col-lg-3">
+            <div class="glass-card p-4 text-center border-top border-3 border-primary">
+                <i class="bi bi-mortarboard-fill fs-1 text-primary mb-2"></i>
+                <div class="text-muted small text-uppercase fw-semibold">Total Students</div>
+                <div class="fs-2 fw-bold text-white">{{ stats.total_students }}</div>
+            </div>
+        </div>
+
+        <div class="col-md-4 col-lg-3">
+            <div class="glass-card p-4 text-center border-top border-3 border-purple-400" style="border-top-color: #c084fc !important;">
+                <i class="bi bi-briefcase-fill fs-1 text-purple-400 mb-2" style="color: #c084fc;"></i>
+                <div class="text-muted small text-uppercase fw-semibold">Total Mentors</div>
+                <div class="fs-2 fw-bold text-white">{{ stats.total_mentors }}</div>
+            </div>
+        </div>
+
+        <div class="col-md-4 col-lg-3">
+            <div class="glass-card p-4 text-center border-top border-3 border-info">
+                <i class="bi bi-journal-check fs-1 text-info mb-2"></i>
+                <div class="text-muted small text-uppercase fw-semibold">Total Bookings</div>
+                <div class="fs-2 fw-bold text-white">{{ stats.total_bookings }}</div>
+            </div>
+        </div>
+
+        <div class="col-md-4 col-lg-3">
+            <div class="glass-card p-4 text-center border-top border-3 border-warning">
+                <i class="bi bi-hourglass-split fs-1 text-warning mb-2"></i>
+                <div class="text-muted small text-uppercase fw-semibold">Pending Requests</div>
+                <div class="fs-2 fw-bold text-warning">{{ stats.pending_sessions }}</div>
+            </div>
+        </div>
+
+        <div class="col-md-4 col-lg-3">
+            <div class="glass-card p-4 text-center border-top border-3 border-success">
+                <i class="bi bi-check-circle-fill fs-1 text-success mb-2"></i>
+                <div class="text-muted small text-uppercase fw-semibold">Accepted Sessions</div>
+                <div class="fs-2 fw-bold text-success">{{ stats.accepted_sessions }}</div>
+            </div>
+        </div>
+
+        <div class="col-md-4 col-lg-3">
+            <div class="glass-card p-4 text-center border-top border-3 border-danger">
+                <i class="bi bi-x-circle-fill fs-1 text-danger mb-2"></i>
+                <div class="text-muted small text-uppercase fw-semibold">Rejected Sessions</div>
+                <div class="fs-2 fw-bold text-danger">{{ stats.rejected_sessions }}</div>
+            </div>
+        </div>
+
+        <div class="col-md-4 col-lg-3">
+            <div class="glass-card p-4 text-center border-top border-3 border-info">
+                <i class="bi bi-award-fill fs-1 text-info mb-2"></i>
+                <div class="text-muted small text-uppercase fw-semibold">Completed Sessions</div>
+                <div class="fs-2 fw-bold text-info">{{ stats.completed_sessions }}</div>
+            </div>
+        </div>
+
+        <div class="col-md-4 col-lg-3">
+            <div class="glass-card p-4 text-center border-top border-3 border-secondary">
+                <i class="bi bi-dash-circle-fill fs-1 text-secondary mb-2"></i>
+                <div class="text-muted small text-uppercase fw-semibold">Cancelled Sessions</div>
+                <div class="fs-2 fw-bold text-secondary">{{ stats.cancelled_sessions }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Session Bookings Audit Table -->
+    <div class="glass-card p-4">
+        <h4 class="fw-bold text-white mb-3 d-flex align-items-center gap-2">
+            <i class="bi bi-list-check text-primary"></i> Recent Platform Bookings Log
+        </h4>
+
+        <div class="table-responsive">
+            <table class="table table-dark table-hover align-middle mb-0" style="background: transparent;">
+                <thead>
+                    <tr class="text-muted text-uppercase small">
+                        <th>ID</th>
+                        <th>Student</th>
+                        <th>Mentor</th>
+                        <th>Topic</th>
+                        <th>Date & Time</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for b in recent_bookings %}
+                        <tr>
+                            <td>#{{ b.id }}</td>
+                            <td>
+                                <strong class="text-white">{{ b.student.name if b.student else '' }}</strong>
+                            </td>
+                            <td>
+                                <span class="text-purple-300" style="color: #c084fc;">{{ b.mentor.name if b.mentor else '' }}</span>
+                            </td>
+                            <td>{{ b.topic }}</td>
+                            <td>{{ b.formatted_date }} @ {{ b.formatted_start_time }}</td>
+                            <td>
+                                <span class="badge {% if b.status == 'accepted' %}bg-success{% elif b.status == 'pending' %}bg-warning text-dark{% elif b.status == 'completed' %}bg-info{% elif b.status == 'cancelled' %}bg-secondary{% else %}bg-danger{% endif %} py-1 px-2 rounded-pill small text-uppercase">
+                                    {{ b.status }}
+                                </span>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center py-4 text-secondary">No session bookings log recorded yet.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+
+{% block title %}Session Requests - Mentor Dashboard{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Header Banner -->
+    <div class="glass-card p-4 p-md-5 mb-4 position-relative overflow-hidden" style="background: linear-gradient(135deg, rgba(88, 28, 135, 0.45) 0%, rgba(30, 58, 138, 0.35) 100%); border-top: 4px solid #a855f7;">
+        <div class="row align-items-center g-4">
+            <div class="col-md-8">
+                <div class="hero-badge mb-2">
+                    <i class="bi bi-briefcase-fill text-purple-300" style="color: #c084fc;"></i> Module 2 &bull; Mentor Session Management
+                </div>
+                <h2 class="fw-bold text-white mb-2">Mentorship Booking Requests</h2>
+                <p class="text-secondary mb-0">Review incoming student booking requests, accept/decline requests, manage scheduled meetings, and log session notes.</p>
+            </div>
+            <div class="col-md-4 text-md-end">
+                <a href="{{ url_for('mentor.dashboard') }}" class="btn btn-glass btn-sm">
+                    <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Status Tabs Nav -->
+    <div class="d-flex flex-wrap gap-2 mb-4">
+        <a href="{{ url_for('mentor.booking_requests', status='all') }}" class="btn btn-sm {% if selected_status == 'all' %}btn-primary{% else %}btn-glass{% endif %}">
+            All ({{ counts.all }})
+        </a>
+        <a href="{{ url_for('mentor.booking_requests', status='pending') }}" class="btn btn-sm {% if selected_status == 'pending' %}btn-warning text-dark fw-bold{% else %}btn-glass text-warning{% endif %}">
+            Pending Requests ({{ counts.pending }})
+        </a>
+        <a href="{{ url_for('mentor.booking_requests', status='accepted') }}" class="btn btn-sm {% if selected_status == 'accepted' %}btn-success{% else %}btn-glass text-success{% endif %}">
+            Accepted / Scheduled ({{ counts.accepted }})
+        </a>
+        <a href="{{ url_for('mentor.booking_requests', status='completed') }}" class="btn btn-sm {% if selected_status == 'completed' %}btn-info{% else %}btn-glass text-info{% endif %}">
+            Completed ({{ counts.completed }})
+        </a>
+        <a href="{{ url_for('mentor.booking_requests', status='rejected') }}" class="btn btn-sm {% if selected_status == 'rejected' %}btn-secondary{% else %}btn-glass text-secondary{% endif %}">
+            Declined ({{ counts.rejected }})
+        </a>
+    </div>
+
+    <!-- Bookings Cards / List -->
+    <div class="row g-4">
+        {% for b in bookings %}
+            {% set student = b.student %}
+            {% set profile = student.student_profile if student else None %}
+            <div class="col-md-6 col-lg-4">
+                <div class="glass-card p-4 h-100 d-flex flex-column justify-content-between border-top border-3 {% if b.status == 'accepted' %}border-success{% elif b.status == 'pending' %}border-warning{% elif b.status == 'completed' %}border-info{% else %}border-secondary{% endif %}">
+                    <div>
+                        <!-- Header: Student Info & Status -->
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                            <div class="d-flex align-items-center gap-3">
+                                {% if student and student.profile_picture %}
+                                    <img src="{{ url_for('static', filename='uploads/' + student.profile_picture) }}" class="rounded-circle border border-primary" width="50" height="50" style="object-fit: cover;">
+                                {% else %}
+                                    <div class="rounded-circle bg-primary bg-opacity-25 border border-primary text-primary d-flex align-items-center justify-content-center fw-bold fs-5" style="width: 50px; height: 50px;">
+                                        {{ student.name[:2].upper() if student else 'S' }}
+                                    </div>
+                                {% endif %}
+                                <div>
+                                    <h5 class="fw-bold text-white mb-0">{{ student.name if student else 'Student' }}</h5>
+                                    <div class="text-info small">
+                                        {{ profile.degree if profile else 'Student' }} &bull; Year {{ profile.current_year if profile else '' }}
+                                    </div>
+                                    <div class="text-secondary small" style="font-size: 0.75rem;">
+                                        {{ profile.college if profile else '' }}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <span class="badge {% if b.status == 'accepted' %}bg-success{% elif b.status == 'pending' %}bg-warning text-dark{% elif b.status == 'completed' %}bg-info{% else %}bg-secondary{% endif %} py-1 px-2 rounded-pill small text-uppercase">
+                                {{ b.status }}
+                            </span>
+                        </div>
+
+                        <!-- Topic -->
+                        <div class="p-3 rounded bg-black bg-opacity-30 border border-secondary border-opacity-25 mb-3">
+                            <span class="text-muted d-block small text-uppercase fw-semibold" style="font-size: 0.7rem;">Topic:</span>
+                            <strong class="text-white d-block fs-6">{{ b.topic }}</strong>
+                        </div>
+
+                        <!-- Date & Time -->
+                        <div class="row g-2 mb-3 small">
+                            <div class="col-6">
+                                <div class="p-2 rounded bg-black bg-opacity-25 border border-secondary border-opacity-25">
+                                    <span class="text-muted d-block" style="font-size: 0.7rem; text-transform: uppercase;">Date:</span>
+                                    <strong class="text-white">{{ b.formatted_date }}</strong>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="p-2 rounded bg-black bg-opacity-25 border border-secondary border-opacity-25">
+                                    <span class="text-muted d-block" style="font-size: 0.7rem; text-transform: uppercase;">Time:</span>
+                                    <strong class="text-info">{{ b.formatted_start_time }}</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Session Notes View if saved -->
+                        {% if b.notes %}
+                            <div class="p-2 rounded bg-info bg-opacity-10 border border-info border-opacity-30 text-info small mb-3">
+                                <strong>Saved Notes:</strong> {{ b.notes[0].notes }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Action Buttons: Accept / Reject / Complete / Add Notes -->
+                    <div class="pt-2 border-top border-secondary border-opacity-25 d-flex flex-column gap-2">
+                        {% if b.status == 'pending' %}
+                            <div class="d-flex gap-2">
+                                <form action="{{ url_for('mentor.accept_booking') }}" method="POST" class="mb-0 w-50">
+                                    <input type="hidden" name="booking_id" value="{{ b.id }}">
+                                    <button type="submit" class="btn btn-success btn-sm w-100 fw-semibold">
+                                        <i class="bi bi-check-circle me-1"></i> Accept
+                                    </button>
+                                </form>
+                                <button type="button" class="btn btn-outline-danger btn-sm w-50" data-bs-toggle="collapse" data-bs-target="#rejectReason_{{ b.id }}">
+                                    <i class="bi bi-x-circle me-1"></i> Reject
+                                </button>
+                            </div>
+
+                            <!-- Reject Reason Collapsible -->
+                            <div class="collapse mt-2" id="rejectReason_{{ b.id }}">
+                                <form action="{{ url_for('mentor.reject_booking') }}" method="POST" class="p-2 rounded bg-black bg-opacity-40 border border-danger border-opacity-30">
+                                    <input type="hidden" name="booking_id" value="{{ b.id }}">
+                                    <label class="form-label text-danger small mb-1 fw-semibold">Reason for declining (Optional):</label>
+                                    <input type="text" name="reason" class="form-control form-control-sm mb-2" placeholder="e.g. Schedule conflict / Already booked">
+                                    <button type="submit" class="btn btn-danger btn-sm w-100 py-1">Confirm Decline</button>
+                                </form>
+                            </div>
+                        {% elif b.status == 'accepted' %}
+                            <div class="d-flex gap-2">
+                                <form action="{{ url_for('mentor.mark_completed') }}" method="POST" class="mb-0 w-100">
+                                    <input type="hidden" name="booking_id" value="{{ b.id }}">
+                                    <button type="submit" class="btn btn-info btn-sm w-100 fw-semibold">
+                                        <i class="bi bi-check2-all me-1"></i> Mark Completed (Module 9)
+                                    </button>
+                                </form>
+                            </div>
+                        {% endif %}
+
+                        <!-- Module 8: Session Notes Accordion for Accepted or Completed Sessions -->
+                        {% if b.status in ['accepted', 'completed'] %}
+                            <button class="btn btn-glass btn-sm text-info py-1" type="button" data-bs-toggle="collapse" data-bs-target="#notesForm_{{ b.id }}">
+                                <i class="bi bi-journal-text me-1"></i> {% if b.notes %}Edit Notes{% else %}Add Session Notes (Module 8){% endif %}
+                            </button>
+
+                            <div class="collapse mt-1" id="notesForm_{{ b.id }}">
+                                <form action="{{ url_for('mentor.session_notes') }}" method="POST" class="p-2 rounded bg-black bg-opacity-40 border border-secondary border-opacity-30">
+                                    <input type="hidden" name="booking_id" value="{{ b.id }}">
+                                    <textarea name="notes" class="form-control form-control-sm mb-2" rows="3" placeholder="e.g. Student has good Python fundamentals. Needs improvement in SQL joins.">{% if b.notes %}{{ b.notes[0].notes }}{% endif %}</textarea>
+                                    <button type="submit" class="btn btn-gradient-primary btn-sm w-100 py-1">Save Session Notes</button>
+                                </form>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div class="col-12 text-center py-5">
+                <div class="glass-card p-5 mx-auto" style="max-width: 550px;">
+                    <i class="bi bi-calendar-check fs-1 text-secondary mb-3"></i>
+                    <h4 class="text-white fw-bold">No Session Requests Found</h4>
+                    <p class="text-secondary">No requests match status '{{ selected_status }}'.</p>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
