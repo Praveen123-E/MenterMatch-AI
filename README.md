@@ -4,6 +4,10 @@
 ```bash
 pip install -r requirements.txt
 ```
+python -m venv venv
+Set-ExecutionPolicy Unrestricted -Scope Process
+venv\Scripts\Activate.ps1
+python app.py
 
 ## 2. Run the Application
 ```bash
